@@ -465,7 +465,10 @@ const PRINCIPLES = [
 // experience: 방문·체험·교육 프로그램이 확인된 곳만 true
 // contact: 확인된 것만. 비워 두면 카드에 연락 줄이 나오지 않습니다.
 //          ⚠️ 확인하지 않은 전화번호는 절대 넣지 마세요.
-// link: 홈페이지·블로그 (없으면 네트워크 주소)
+// link: 그 농가 자신의 홈페이지만. 없으면 "" 로 비웁니다.
+//       ⚠️ 네트워크 대문 주소를 그 농가 홈페이지인 양 넣지 마세요.
+// precise: 번지까지 확인된 주소일 때만 true. 지도를 그 지점으로 보냅니다.
+//          false/없음 이면 시군구 중심으로만 보내고, 카드에 비공개라고 적습니다.
 // ------------------------------------------------------------
 /* 지역 칩이 나오는 순서 — 여기 적은 순서대로, 등록된 곳이 있는 지역만 나옵니다 */
 const FARM_REGIONS = ["서울", "인천·강화", "경기", "강원", "충청", "전라", "경상", "제주"];
@@ -480,7 +483,7 @@ const FARMS = [
     tags: ["교육"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "잡초라도충분한풀학교",
@@ -490,7 +493,7 @@ const FARMS = [
     tags: ["교육", "도시"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "산다미아노 카페",
@@ -500,17 +503,7 @@ const FARMS = [
     tags: ["거점"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
-  },
-  {
-    name: "전환마을 은평",
-    region: "서울",
-    address: "서울 은평구",
-    desc: "2014년부터 도심에서 기르고 나누고 되돌리는 삶을 실험해 온 마을 공동체. 공동체텃밭과 풀학교를 운영합니다.",
-    tags: ["공동체", "도시텃밭"],
-    experience: false,
-    contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
 
   /* ── 인천·강화 ──────────────────────────────────────────── */
@@ -522,16 +515,17 @@ const FARMS = [
     tags: ["숲밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "큰나무캠프힐",
     region: "인천·강화",
-    address: "인천 강화군",
+    address: "인천 강화군 양도면 강화남로428번길 70-11",
+    precise: true,
     desc: "발달장애인과 비장애인이 함께 농사지으며 살아가는 생활공동체. 숲밭을 함께 가꿉니다.",
     tags: ["공동체", "숲밭"],
     experience: false,
-    contact: "",
+    contact: "032-937-3177",
     link: "https://www.bigtreecamphill.com/"
   },
   {
@@ -552,7 +546,7 @@ const FARMS = [
     tags: ["생태정원"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
 
   /* ── 경기 ───────────────────────────────────────────────── */
@@ -564,7 +558,7 @@ const FARMS = [
     tags: ["공동체", "숲밭", "교육"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "숲밭디자인학교",
@@ -574,7 +568,7 @@ const FARMS = [
     tags: ["교육"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "인과의숲",
@@ -584,7 +578,7 @@ const FARMS = [
     tags: ["숲밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "나름대로생태정원",
@@ -594,7 +588,7 @@ const FARMS = [
     tags: ["생태정원"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "놀노리 어깨동무밭",
@@ -604,17 +598,17 @@ const FARMS = [
     tags: ["공동체"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
-    name: "평화마을 짓자밭",
+    name: "평화마을짓자밭",
     region: "경기",
     address: "경기 파주시",
     desc: "평화마을에서 함께 짓는 퍼머컬처 밭.",
     tags: ["공동체"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "활짝@해봄 생태정원",
@@ -624,7 +618,7 @@ const FARMS = [
     tags: ["생태정원"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "랑랑숲밭",
@@ -634,18 +628,19 @@ const FARMS = [
     tags: ["숲밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
 
   /* ── 강원 ───────────────────────────────────────────────── */
   {
     name: "맛있는정원코리아",
     region: "강원",
-    address: "강원 정선군 신동읍",
+    address: "강원 정선군 신동읍 동강로 159-16",
+    precise: true,
     desc: "이진호 대표가 운영하는 퍼머컬처 전문 업체. 온라인·대면 교육 과정과 퍼머컬처 틀밭을 다룹니다. 유튜브 「지속가능한 생태농업, 퍼머컬처」 강의를 만든 곳입니다.",
     tags: ["교육", "키친가든"],
     experience: true,
-    contact: "홈페이지 참고",
+    contact: "0507-1469-5103",
     link: "https://www.deliciousgardenkorea.com/"
   },
   {
@@ -656,7 +651,7 @@ const FARMS = [
     tags: ["숲밭", "공동체"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "홀리데이가든",
@@ -666,7 +661,7 @@ const FARMS = [
     tags: ["생태정원"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "살피텃밭",
@@ -676,7 +671,7 @@ const FARMS = [
     tags: ["텃밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "빌려쓰는 지구 텃밭",
@@ -686,7 +681,7 @@ const FARMS = [
     tags: ["텃밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "숨뜰",
@@ -696,7 +691,7 @@ const FARMS = [
     tags: ["생태정원"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "놀동네",
@@ -706,14 +701,14 @@ const FARMS = [
     tags: ["공동체"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
 
   /* ── 충청 ───────────────────────────────────────────────── */
   {
     name: "고산퍼머컬처대학",
-    region: "충청",
-    address: "충북 제천시",
+    region: "전라",
+    address: "전북 완주군 고산면",
     desc: "기후변화 시대에 농사를 기반으로 지역에서 살아가려는 사람들을 위한 대안학교. 퍼머컬처 디자인 코스, 농장디자인 과정, 교육자양성 과정, 생태텃밭 워크숍을 엽니다.",
     tags: ["교육", "PDC"],
     experience: true,
@@ -728,7 +723,7 @@ const FARMS = [
     tags: ["숲밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "추풍령중학교 지구밭",
@@ -738,7 +733,7 @@ const FARMS = [
     tags: ["학교", "텃밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
 
   /* ── 전라 ───────────────────────────────────────────────── */
@@ -760,7 +755,7 @@ const FARMS = [
     tags: ["농장"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "마령초등학교 숲밭",
@@ -770,7 +765,7 @@ const FARMS = [
     tags: ["학교", "숲밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
 
   /* ── 경상 ───────────────────────────────────────────────── */
@@ -782,7 +777,7 @@ const FARMS = [
     tags: ["텃밭", "꽃"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "화제초등학교 꽃나루텃밭",
@@ -792,7 +787,7 @@ const FARMS = [
     tags: ["학교", "텃밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "시시숲밭",
@@ -802,7 +797,7 @@ const FARMS = [
     tags: ["숲밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
 
   /* ── 제주 ───────────────────────────────────────────────── */
@@ -814,7 +809,7 @@ const FARMS = [
     tags: ["밭"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   },
   {
     name: "작은말케어센터",
@@ -824,7 +819,7 @@ const FARMS = [
     tags: ["돌봄", "공동체"],
     experience: false,
     contact: "",
-    link: "https://koreapermaculture.or.kr/"
+    link: ""
   }
 ];
 

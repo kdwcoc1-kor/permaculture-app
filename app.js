@@ -293,7 +293,27 @@ function renderFarms(){
   $$("#farm-chips .chip").forEach(c=>c.addEventListener("click",()=>{farmRegion=c.dataset.fr;renderFarms();}));
   showActiveChip("#farm-chips");
   const list = FARMS.filter(f=>farmRegion==="전체"||f.region===farmRegion);
-  $("#farm-list").innerHTML = list.length ? list.map(f=>`
+
+  /* 지도를 어디로 보낼지 —
+     ① precise: 번지까지 확인된 주소 → 그 지점
+     ② 학교처럼 지도에 등록된 기관 → 이름으로 찾으면 정확히 잡힙니다
+     ③ 나머지 → 시군구 중심. 번지가 공개되지 않아 더 좁힐 수 없습니다.
+     예전처럼 "이름 + 시군구"로 검색하면 등록되지 않은 이름 탓에
+     엉뚱한 곳이 떴습니다. 그래서 이름과 주소를 섞지 않습니다. */
+  /* 공립 초·중·고만 이름으로 찾습니다. 지도에 반드시 등록돼 있으니까요.
+     "퍼머컬처학교" "풀학교" "숲밭디자인학교" 처럼 학교가 아닌 모임 이름은
+     지도에 없어서, 이름으로 찾으면 엉뚱한 곳이 뜹니다. 그래서 제외합니다. */
+  const isPlace = f => /(초등학교|중학교|고등학교)/.test(f.name);
+  const mapQuery = f => f.precise ? f.address : (isPlace(f) ? f.name : f.address);
+  const pinned   = f => !!f.precise || isPlace(f);
+
+  /* 번지가 공개되지 않은 곳이 섞여 있다는 사실은 카드마다 반복하지 않고
+     목록 맨 위에 한 번만 적습니다. 카드에서는 지도 버튼 이름으로 구분됩니다 —
+     "지도 보기"는 그 지점, "이 지역 지도"는 시군구 중심. */
+  const vague = list.filter(f=>!pinned(f)).length;
+  const notice = vague ? `<div class="notice">🗺️ 이 가운데 ${vague}곳은 정확한 번지가 공개되어 있지 않습니다. 그런 곳의 지도 버튼은 <b>‘이 지역 지도’</b>로 적혀 있고, 시군구 중심을 보여줍니다.</div>` : "";
+
+  $("#farm-list").innerHTML = list.length ? notice + list.map(f=>`
     <div class="card">
       <div class="farm-head">
         <div><h3>${esc(f.name)}</h3><div class="meta">📍 ${esc(f.address)}</div></div>
@@ -303,8 +323,10 @@ function renderFarms(){
       <div class="tags">${(f.tags||f.crops||[]).map(c=>`<span class="tag-pill">${esc(c)}</span>`).join("")}</div>
       ${f.contact?`<div class="meta" style="margin-top:8px">연락: ${esc(f.contact)}</div>`:""}
       <div class="farm-links">
-        <a class="map" href="https://map.kakao.com/?q=${encodeURIComponent(f.name + " " + f.address)}" target="_blank" rel="noopener">🗺️ 지도 보기</a>
-        ${f.link?`<a href="${esc(f.link)}" target="_blank" rel="noopener">🔗 홈페이지</a>`:""}
+        <a class="map" href="https://map.kakao.com/?q=${encodeURIComponent(mapQuery(f))}" target="_blank" rel="noopener">${pinned(f)?"🗺️ 지도 보기":"🗺️ 이 지역 지도"}</a>
+        ${f.link
+          ? `<a href="${esc(f.link)}" target="_blank" rel="noopener">🔗 홈페이지</a>`
+          : `<a href="https://koreapermaculture.or.kr/" target="_blank" rel="noopener">🔗 퍼머컬처네트워크</a>`}
       </div>
     </div>`).join("") : `<div class="empty">이 지역에는 아직 등록된 농가가 없어요</div>`;
 }
