@@ -92,6 +92,184 @@ function dogamByName(name){
   return _byName[name] || null;
 }
 
+/* ════════════════════════════════════════
+   📓 관찰 일지
+   ----------------------------------------
+   퍼머컬처 12원리의 첫째가 "관찰하고 상호작용하라" 입니다.
+   사진 한 장 + 한 줄. 그게 전부입니다.
+
+   폰 안(IndexedDB)에만 둡니다. 로그인하지 않아도 쓸 수 있게 하려는 것입니다.
+   사진은 용량이 커서 localStorage 로는 몇 장 못 담습니다.
+   사생활 보호 모드처럼 IndexedDB 를 못 쓰는 환경에서는
+   일지 칸만 조용히 숨기고 나머지 화면은 그대로 돕니다.
+════════════════════════════════════════ */
+const NoteDB = {
+  _db: null,
+  _dead: false,
+  open(){
+    if(this._dead) return Promise.reject(new Error("no-idb"));
+    if(this._db) return Promise.resolve(this._db);
+    return new Promise((res, rej) => {
+      let r;
+      try { r = indexedDB.open("pcon_notes", 1); }
+      catch(e){ this._dead = true; return rej(e); }
+      r.onupgradeneeded = e => {
+        const db = e.target.result;
+        if(!db.objectStoreNames.contains("notes")){
+          db.createObjectStore("notes", { keyPath: "id" }).createIndex("ts", "ts");
+        }
+      };
+      r.onsuccess = e => { this._db = e.target.result; res(this._db); };
+      r.onerror   = () => { this._dead = true; rej(r.error); };
+      r.onblocked = () => { this._dead = true; rej(new Error("blocked")); };
+    });
+  },
+  _tx(mode){
+    return this.open().then(db => db.transaction("notes", mode).objectStore("notes"));
+  },
+  all(){
+    return this._tx("readonly").then(st => new Promise((res, rej) => {
+      const r = st.getAll();
+      r.onsuccess = () => res((r.result || []).sort((a, b) => b.ts - a.ts));
+      r.onerror   = () => rej(r.error);
+    }));
+  },
+  put(n){
+    return this._tx("readwrite").then(st => new Promise((res, rej) => {
+      const r = st.put(n); r.onsuccess = () => res(n); r.onerror = () => rej(r.error);
+    }));
+  },
+  del(id){
+    return this._tx("readwrite").then(st => new Promise((res, rej) => {
+      const r = st.delete(id); r.onsuccess = () => res(); r.onerror = () => rej(r.error);
+    }));
+  }
+};
+
+let noteFormOpen = false;
+let noteShowAll  = false;
+let noteUrls     = [];   // 그릴 때마다 만든 objectURL — 다시 그리기 전에 반납합니다
+
+function noteDate(ts){
+  const d = new Date(ts), n = new Date();
+  const same = d.getFullYear() === n.getFullYear();
+  return (same ? "" : d.getFullYear() + "년 ") + (d.getMonth() + 1) + "월 " + d.getDate() + "일";
+}
+
+async function renderNotes(){
+  const box = $("#note-body");
+  if(!box) return;
+  noteUrls.forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} });
+  noteUrls = [];
+
+  let list;
+  try { list = await NoteDB.all(); }
+  catch(e){ box.innerHTML = ""; return; }   /* 저장을 못 쓰는 환경 — 조용히 접습니다 */
+
+  const mine = myCrops();
+  const shown = noteShowAll ? list : list.slice(0, 5);
+
+  const form = noteFormOpen ? `
+    <div class="card note-form">
+      <label class="note-file">
+        <input type="file" id="note-photo" accept="image/*">
+        <span id="note-photo-label">📷 사진 고르기 (없어도 됩니다)</span>
+      </label>
+      <select id="note-crop" class="sel" style="margin-top:9px">
+        <option value="">작물 고르기 (선택)</option>
+        ${mine.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("")}
+        <option value="__etc">직접 쓰기…</option>
+      </select>
+      <input id="note-crop-etc" class="sel" style="margin-top:7px;display:none" placeholder="작물 이름">
+      <textarea id="note-text" class="sel" style="margin-top:9px;min-height:68px;font-weight:400"
+        placeholder="오늘 밭에서 본 것을 한 줄로. 예) 마늘 싹이 10cm 올라옴"></textarea>
+      <div class="note-actions">
+        <button class="note-btn ghost" id="note-cancel">취소</button>
+        <button class="note-btn" id="note-save">저장</button>
+      </div>
+    </div>` : `<button class="note-add" id="note-open">📓 오늘 본 것 기록하기</button>`;
+
+  const rows = shown.map(n => {
+    let img = "";
+    if(n.photo){
+      try { const u = URL.createObjectURL(n.photo); noteUrls.push(u); img = `<img src="${u}" alt="">`; }
+      catch(e){}
+    }
+    return `<div class="note-row">
+      ${img}
+      <div class="note-txt">
+        <div class="note-head">${esc(noteDate(n.ts))}${n.crop ? ` · <b>${esc(n.crop)}</b>` : ""}</div>
+        <p>${esc(n.body || "")}</p>
+      </div>
+      <button class="note-del" data-del="${esc(n.id)}" aria-label="지우기">×</button>
+    </div>`;
+  }).join("");
+
+  box.innerHTML = `
+    <h2 class="sec">관찰 일지</h2>
+    <p class="sec-desc">사진 한 장, 한 줄이면 됩니다. 쌓이면 내 밭의 한 해가 됩니다.</p>
+    ${form}
+    ${list.length ? `<div class="card note-list">${rows}</div>` : ""}
+    ${!noteShowAll && list.length > 5
+      ? `<button class="note-more" id="note-more">${list.length - 5}개 더 보기</button>` : ""}`;
+
+  /* ── 이벤트 ── */
+  const open = $("#note-open");
+  if(open) open.addEventListener("click", () => { noteFormOpen = true; renderNotes(); });
+  const cancel = $("#note-cancel");
+  if(cancel) cancel.addEventListener("click", () => { noteFormOpen = false; renderNotes(); });
+  const more = $("#note-more");
+  if(more) more.addEventListener("click", () => { noteShowAll = true; renderNotes(); });
+
+  const cropSel = $("#note-crop"), cropEtc = $("#note-crop-etc");
+  if(cropSel) cropSel.addEventListener("change", () => {
+    const etc = cropSel.value === "__etc";
+    cropEtc.style.display = etc ? "" : "none";
+    if(etc) cropEtc.focus();
+  });
+
+  const fileIn = $("#note-photo");
+  if(fileIn) fileIn.addEventListener("change", () => {
+    const f = fileIn.files && fileIn.files[0];
+    const lab = $("#note-photo-label");
+    if(lab) lab.textContent = f ? "📷 " + f.name : "📷 사진 고르기 (없어도 됩니다)";
+  });
+
+  const save = $("#note-save");
+  if(save) save.addEventListener("click", async () => {
+    const body = ($("#note-text").value || "").trim();
+    const crop = cropSel.value === "__etc" ? (cropEtc.value || "").trim() : cropSel.value;
+    if(!body && !(fileIn.files && fileIn.files[0])){
+      alert("한 줄이라도 적거나 사진을 골라주세요.");
+      return;
+    }
+    save.disabled = true; save.textContent = "저장 중…";
+    let photo = null;
+    const f = fileIn.files && fileIn.files[0];
+    if(f){
+      try {
+        photo = (window.PCON && PCON.processImage)
+          ? await PCON.processImage(f, 1200)   /* 폰에 담을 거라 1200px 로 줄입니다 */
+          : f;
+      } catch(e){ photo = null; }
+    }
+    try {
+      await NoteDB.put({ id: String(Date.now()) + Math.random().toString(36).slice(2, 7),
+                         ts: Date.now(), crop, body, photo });
+      noteFormOpen = false;
+      renderNotes();
+    } catch(e){
+      save.disabled = false; save.textContent = "저장";
+      alert("저장하지 못했습니다. 저장 공간이 가득 찼을 수 있어요.");
+    }
+  });
+
+  $$("#note-body [data-del]").forEach(b => b.addEventListener("click", async () => {
+    if(!confirm("이 기록을 지울까요?")) return;
+    try { await NoteDB.del(b.dataset.del); renderNotes(); } catch(e){}
+  }));
+}
+
 function renderToday(){
   const box = $("#today-body");
   if(!box) return;
@@ -187,6 +365,8 @@ function renderToday(){
     <h2 class="sec">내 밭</h2>
     ${mineHTML}
 
+    <div id="note-body"></div>
+
     <h2 class="sec">지금 심을 수 있어요</h2>
     ${sowHTML}
 
@@ -200,6 +380,8 @@ function renderToday(){
     TLS.set(key, [...set]);
     cb.closest(".todo").classList.toggle("on", cb.checked);
   }));
+
+  renderNotes();
 
   /* 지역 바꾸기 — 도감 캘린더와 같은 값을 씁니다 */
   const rsel = $("#today-region");
