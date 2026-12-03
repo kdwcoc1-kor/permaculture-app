@@ -18,6 +18,200 @@ $$("nav.tabs button").forEach(btn => {
 });
 
 /* ════════════════════════════════════════
+   ☀️ 오늘의 밭
+   ----------------------------------------
+   바깥 API 없이 앱 안의 데이터만 씁니다.
+     · PLANT_DATA.calendar  달별 할 일
+     · PLANT_DATA.regions   지역별 서리·파종 보정
+     · 사용자가 설계한 작물 (localStorage, 로그인 불필요)
+════════════════════════════════════════ */
+
+/* localStorage 를 조용히 쓰는 helper — 사생활 모드에서도 앱이 멈추지 않게 */
+const TLS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* 상순(1~10) · 중순(11~20) · 하순(21~) — 우리 농사 달력이 쓰는 단위 */
+function tenDay(d){ const x = d.getDate(); return x <= 10 ? 1 : x <= 20 ? 2 : 3; }
+const TENDAY_NAME = ["", "상순", "중순", "하순"];
+
+/* "7~9월" "5~6월, 10~11월" "연중" "파종 후 30~40일" → 달 번호 배열 */
+function monthsFromText(txt, sowMonths){
+  if(!txt || txt === "-") return [];
+
+  /* 적힌 달을 먼저 읽습니다.
+     "3월~10월(연중)" 처럼 범위와 '연중'이 같이 적힌 경우가 있어서,
+     '연중'만 보고 열두 달로 처리하면 안 됩니다 — 그 범위가 맞습니다.
+     범위 표기도 "3~10월" 과 "3월~10월" 두 가지가 섞여 있어 먼저 맞춥니다. */
+  const norm = String(txt).replace(/(\d{1,2})\s*월\s*~\s*(\d{1,2})\s*월/g, "$1~$2월");
+  const out = [];
+  const re = /(\d{1,2})\s*(?:~\s*(\d{1,2}))?\s*월/g;
+  let m;
+  while((m = re.exec(norm))){
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    if(a < 1 || a > 12) continue;
+    if(b >= a){ for(let i = a; i <= b; i++) out.push(i); }
+    else { for(let i = a; i <= 12; i++) out.push(i); for(let i = 1; i <= b; i++) out.push(i); }
+  }
+  if(out.length) return [...new Set(out)];
+
+  /* 달이 하나도 안 적혀 있을 때만 아래로 넘어갑니다 */
+  if(txt.indexOf("연중") >= 0) return [1,2,3,4,5,6,7,8,9,10,11,12];
+  const after = txt.match(/파종\s*후\s*(\d+)\s*~?\s*(\d+)?\s*일/);
+  if(after && sowMonths && sowMonths.length){
+    const days = after[2] ? (+after[1] + +after[2]) / 2 : +after[1];
+    const shift = Math.max(1, Math.round(days / 30));
+    return [...new Set(sowMonths.map(m2 => ((m2 - 1 + shift) % 12) + 1))];
+  }
+  return [];
+}
+
+/* mo 에서 가장 가까운 다음 차례까지 몇 달 남았나. 이번 달이면 0, 없으면 null */
+function monthsUntil(list, mo){
+  if(!list || !list.length) return null;
+  let best = null;
+  list.forEach(m => {
+    const d = (m - mo + 12) % 12;
+    if(best === null || d < best) best = d;
+  });
+  return best;
+}
+function addMonth(mo, d){ return ((mo - 1 + d) % 12) + 1; }
+
+/* 설계 화면에서 저장해 둔 내 작물. [{id,name,sow:[..]}] */
+function myCrops(){ const v = TLS.get("pcon_my_crops", []); return Array.isArray(v) ? v : []; }
+
+/* 이름으로 도감 레코드 찾기 — 설계용 PLANTS 와 도감 PLANT_DATA 는 id 체계가 달라서 */
+let _byName = null;
+function dogamByName(name){
+  if(!_byName){
+    _byName = {};
+    [...D.vegetables, ...D.herbs, ...D.flowers].forEach(p => { _byName[p.name] = p; });
+  }
+  return _byName[name] || null;
+}
+
+function renderToday(){
+  const box = $("#today-body");
+  if(!box) return;
+  const now = new Date();
+  const mo  = now.getMonth() + 1;
+  const td  = tenDay(now);
+  const cal = D.calendar.find(c => +c.month === mo) || {};
+  const reg = D.regions.find(r => r.id === calRegion) || D.regions[0] || {};
+
+  /* 체크는 순(10일)마다 새로 시작합니다 */
+  const key  = `pcon_todo_${now.getFullYear()}_${mo}_${td}`;
+  const done = new Set(TLS.get(key, []));
+
+  /* ── 이번 주 할 일 ── */
+  const todos = [];
+  const push = (label, text) => {
+    if(!text || text === "-") return;
+    String(text).split(",").forEach(t => {
+      t = t.trim();
+      if(t) todos.push({ label, text: t });
+    });
+  };
+  push("이달의 일", cal.tasks);
+  push("씨뿌리기", cal.sow_vegetables);
+  push("허브 씨뿌리기", cal.sow_herbs);
+  push("아주심기", cal.transplant);
+  push("거두기", cal.harvest);
+
+  const todoHTML = todos.length ? todos.map((t, i) => {
+    const id = t.label + "|" + t.text;
+    const on = done.has(id);
+    return `<label class="todo ${on ? "on" : ""}">
+      <input type="checkbox" data-todo="${esc(id)}" ${on ? "checked" : ""}>
+      <span class="t-label">${esc(t.label)}</span>
+      <span class="t-text">${esc(t.text)}</span>
+    </label>`;
+  }).join("") : `<div class="empty">이달은 쉬어가는 달이에요 🌙</div>`;
+
+  /* ── 내 밭 ── */
+  const mine = myCrops();
+  let mineHTML;
+  if(!mine.length){
+    mineHTML = `<div class="notice">아직 설계한 텃밭이 없어요. 아래 <b>텃밭</b> 탭에서 만들면,
+      여기에 내가 심은 작물의 할 일이 뜹니다.</div>`;
+  } else {
+    mineHTML = `<div class="card">` + mine.map(c => {
+      const pd   = dogamByName(c.name);
+      const sow  = Array.isArray(c.sow) ? c.sow : [];
+      const harv  = pd ? monthsFromText(pd.harvest || pd.bloom, sow) : [];
+      const dSow  = monthsUntil(sow,  mo);
+      const dHarv = monthsUntil(harv, mo);
+      /* 가을에 심어 겨울을 나는 작물 — 마늘·양파·시금치처럼 */
+      const wintering = sow.some(m => m >= 8 && m <= 11) && (mo === 12 || mo <= 2);
+      let say, tone = "";
+      if(dHarv === 0)      { say = "거둘 때입니다";      tone = "harvest"; }
+      else if(dSow === 0)  { say = "지금 심기 좋아요";    tone = "sow"; }
+      else if(dSow === 1)  { say = "다음 달 파종 준비";   tone = "soon"; }
+      else if(wintering)   { say = "월동 중 — 덮어주세요"; tone = "soon"; }
+      else if(dHarv !== null && dHarv <= 3) { say = `${addMonth(mo, dHarv)}월 수확 예정`; }
+      else if(dSow  !== null)               { say = `${addMonth(mo, dSow)}월에 심어요`; }
+      else                                  { say = "자라는 중"; }
+      return `<div class="my-crop ${tone}">
+        <b>${esc(c.name)}</b><span>${esc(say)}</span>
+      </div>`;
+    }).join("") + `</div>`;
+  }
+
+  /* ── 지금 심을 수 있는 작물 ── */
+  const sowable = [...D.vegetables, ...D.herbs]
+    .filter(p => monthsFromText(p.sowing_mid || p.sowing, []).includes(mo))
+    .slice(0, 14);
+  const sowHTML = sowable.length
+    ? `<div class="chips">${sowable.map(p => `<span class="chip">${esc(p.name)}</span>`).join("")}</div>`
+    : `<div class="empty">이번 달은 씨를 뿌리지 않습니다</div>`;
+
+  /* ── 우리 지역 ── */
+  const regHTML = `<div class="notice">
+      <b>${esc(reg.name || "")}</b> — 봄 파종 ${esc(reg.spring_adjust || "기준")} ·
+      마지막 서리 ${esc(reg.last_frost || "-")} · 첫서리 ${esc(reg.first_frost || "-")}
+      ${reg.notes ? `<br>${esc(reg.notes)}` : ""}
+      <div style="margin-top:9px">
+        <select id="today-region" class="sel">
+          ${D.regions.map(r => `<option value="${esc(r.id)}" ${r.id === calRegion ? "selected" : ""}>${esc(r.name)}</option>`).join("")}
+        </select>
+      </div>
+    </div>`;
+
+  box.innerHTML = `
+    <h2 class="sec">이번 주 할 일</h2>
+    <p class="sec-desc">${mo}월 ${TENDAY_NAME[td]} · ${esc(reg.name || "")}</p>
+    <div class="card todo-card">${todoHTML}</div>
+
+    <h2 class="sec">내 밭</h2>
+    ${mineHTML}
+
+    <h2 class="sec">지금 심을 수 있어요</h2>
+    ${sowHTML}
+
+    <h2 class="sec">우리 지역</h2>
+    ${regHTML}`;
+
+  /* 체크 */
+  $$("#today-body [data-todo]").forEach(cb => cb.addEventListener("change", () => {
+    const set = new Set(TLS.get(key, []));
+    if(cb.checked) set.add(cb.dataset.todo); else set.delete(cb.dataset.todo);
+    TLS.set(key, [...set]);
+    cb.closest(".todo").classList.toggle("on", cb.checked);
+  }));
+
+  /* 지역 바꾸기 — 도감 캘린더와 같은 값을 씁니다 */
+  const rsel = $("#today-region");
+  if(rsel) rsel.addEventListener("change", e => {
+    calRegion = e.target.value;
+    localStorage.setItem("pcon_region", calRegion);
+    renderToday();
+    if(typeof renderDogam === "function") renderDogam();
+  });
+}
+
+/* ════════════════════════════════════════
    🌱 도감
 ════════════════════════════════════════ */
 const D = PLANT_DATA;
@@ -362,8 +556,20 @@ function renderEvents(){
     </div>`;}).join("") : `<div class="empty">예정된 이벤트가 없어요 📅</div>`;
 }
 
+/* ── 농가 탭 안의 서브칩: 농가 / 이벤트 ── */
+$$("#farm-sub-chips .chip").forEach(c => c.addEventListener("click", () => {
+  $$("#farm-sub-chips .chip").forEach(x => x.classList.remove("on"));
+  c.classList.add("on");
+  const ev = c.dataset.fsub === "event";
+  const fp = $("#farm-pane"), ep = $("#event-pane");
+  if(fp) fp.hidden = ev;
+  if(ep) ep.hidden = !ev;
+  window.scrollTo({ top: 0 });
+}));
+
 /* ── 시작 ── */
 renderMonthHero();
+renderToday();
 renderDogam();
 renderVideos();
 renderFarms();
