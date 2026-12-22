@@ -46,6 +46,7 @@ permaculture-app/
 ├── data/
 │   ├── api.js        서버 통신 (게시판·텃밭·신고·차단)
 │   ├── gardenkit.js  텃밭 편집기·작물 그림
+│   ├── garden3d.js   3D 텃밭 체험장 (심는 달·거두는 달 표는 맨 위 YEAR)
 │   ├── plantdata.js  작물·동반작물 데이터
 │   └── content.js    영상·농가·이벤트  ← 자주 고치는 파일
 ├── manifest.json     앱 아이콘·이름

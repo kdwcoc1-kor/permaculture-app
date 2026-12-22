@@ -618,6 +618,15 @@ nav.tabs button:focus-visible{outline:2px solid var(--sun);outline-offset:-2px}
   color:var(--gd-green);border-radius:999px;padding:8px 14px;font:inherit;font-size:12.5px;
   font-weight:800;cursor:pointer;min-height:40px;touch-action:manipulation}
 #view-garden .plan-edit:active{background:#d6e6cc}
+#view-garden .plan-bar{flex-wrap:wrap}
+#view-garden .plan-cap{min-width:110px}
+#view-garden .gd-3dcard{display:block;width:100%;padding:0;margin:0 0 18px;border:0;border-radius:var(--radius);
+  overflow:hidden;position:relative;cursor:pointer;font:inherit;text-align:left;color:#fff;background:#26492F;
+  box-shadow:0 8px 20px -8px rgba(38,73,47,.6);touch-action:manipulation}
+#view-garden .gd-3dcard img{display:block;width:100%;height:auto;aspect-ratio:19/10;object-fit:cover}
+#view-garden .gd-3dcard span{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 13px;font-size:13.5px;
+  line-height:1.45;background:linear-gradient(rgba(29,58,38,0),rgba(29,58,38,.92) 62%)}
+#view-garden .gd-3dcard b{display:block;font:700 21px/1.3 var(--display)}
 #view-garden .bed-wrap{background:var(--gd-card);border:2px solid var(--gd-bd);border-radius:var(--radius);
   padding:14px;margin-bottom:16px;box-shadow:0 6px 16px -8px rgba(58,51,39,.22)}
 #view-garden .bed-meta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:10px}
@@ -1057,6 +1066,10 @@ main .view.active{animation:vw-in .22s ease both}
 
     <!-- STEP 1 밭 -->
     <section class="gd-panel" id="gdP1b">
+      <button class="gd-3dcard" data-gd3d="fresh">
+        <img src="textures/garden3d.webp" alt="" width="760" height="400">
+        <span><b>3D 텃밭 체험장</b>두둑을 놓고 심은 뒤, 해를 돌리고 밭 사이를 걸어 보세요</span>
+      </button>
       <div class="gd-step-label">STEP 1 · 밭</div>
       <h3 class="gd-h2">어떤 밭인가요?</h3>
       <p class="gd-hint">대략이면 충분해요. 나중에 직접 고칠 수 있어요.</p>
@@ -1100,6 +1113,7 @@ main .view.active{animation:vw-in .22s ease both}
         <div class="plan-stage"><svg class="plan-cv" id="gdPlanCv"></svg></div>
         <div class="plan-bar">
           <span class="plan-cap" id="gdPlanCap">위에서 본 텃밭</span>
+          <button class="plan-edit" data-gd3d="plan">3D로 보기</button>
           <button class="plan-edit" id="gdEditPlanBtn">✏️ 직접 고치기</button>
         </div>
       </div>
@@ -1510,6 +1524,14 @@ const COMP_LOOKUP = (() => {
 })();
 
 const PLANT_BY_ID = Object.fromEntries(PLANTS.map(p => [p.id, p]));
+
+/* 편집기에는 있지만 마법사 작물표에는 없는 작물 — 3D·도면·장보기에서만 씁니다 */
+const GD_EXTRA = {
+  lavender:{ id:"lavender", feed:"light", water:"dry", name:"라벤더", emoji:"🪻", cat:"flower",
+             height:50, spacing:40, sow:[4,6], sun:"full", note:"향이 벌을 부름. 물이 잘 빠지는 높은 자리를 좋아함" },
+};
+/* 3D 체험장(data/garden3d.js)이 같은 작물·궁합 표를 쓰도록 내어 줍니다 */
+window.PCON_GARDEN = { PLANTS: PLANTS.concat(Object.values(GD_EXTRA)), COMP_LOOKUP, COMP_KIND };
 
 
 /* ============================================================
@@ -2280,8 +2302,7 @@ function gdPlanCaption(d){
      캡션이 "5포기" 라 계속 어긋나 보였습니다 */
   /* d.crops 는 이제 "심은 포기 하나하나" 입니다(도면에 포기 수만큼 깔기 때문).
      종 수는 무리(groups) 로 세야 합니다. */
-  const kinds = d.groups ? d.groups.length
-              : new Set((d.crops || []).map(c => c.t)).size;
+  const kinds = new Set((d.groups || d.crops || []).map(c => c.t)).size;
   return `${d.bed.w} × ${d.bed.h} m · 작물 ${kinds}종`
        + (gdEdited ? " · 직접 고침" : "");
 }
@@ -2331,6 +2352,96 @@ function gdOpenEditor(){
 document.addEventListener("click", e => {
   if(e.target && e.target.id === "gdEditPlanBtn") gdOpenEditor();
 });
+
+/* ══════════════ PCON_3D_START ══════════════
+   3D 텃밭 체험장 — data/garden3d.js
+   2D 편집기와 같은 설계(gdDesign)를 주고받습니다.
+   three.js 가 커서(약 670KB) 처음 열 때만 내려받습니다. */
+let g3Promise = null;
+function gdLoadScript(src){
+  return new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = src; sc.onload = res; sc.onerror = () => { sc.remove(); rej(new Error(src)); };
+    document.head.appendChild(sc);
+  });
+}
+function gdLoad3D(){
+  if(window.PCON_3D) return Promise.resolve(window.PCON_3D);
+  if(!g3Promise){
+    g3Promise = loadKit()
+      .then(() => window.THREE || gdLoadScript("vendor/three.min.js"))
+      .then(() => gdLoadScript("data/garden3d.js"))
+      .then(() => window.PCON_3D)
+      .catch(e => { g3Promise = null; throw e; });
+  }
+  return g3Promise;
+}
+/* fresh: 체험장 입구로 들어옴(설계 없이) / 아니면 지금 배치도를 3D 로 */
+let g3Busy = false;
+function gdOpen3D(fresh){
+  if(g3Busy) return;
+  g3Busy = true;
+  if(window.Mock && !window.PCON_3D) Mock.toast("3D 밭을 준비하고 있어요…", 2500);
+  gdLoad3D().then(G => {
+    G.open(fresh ? null : gdDesign, {
+      plants: window.PCON_GARDEN.PLANTS, comp: COMP_LOOKUP, kinds: COMP_KIND,
+      onSave(d){
+        if(!fresh && gdSplit){          /* 앞그루·뒷그루로 나뉜 밭은 지금 보던 도면만 바꿉니다 */
+          gdDesign = gdPendingDesign = d; gdEdited = true; gdShowPlan(lastResult);
+        } else { gdUseDesign(d); goto(3); }
+        if(window.Mock) Mock.toast("3D 설계를 배치도에 옮겼어요 — 💾 저장을 눌러 보관하세요", 3200);
+      }
+    });
+  }).catch(e => {
+    console.warn("[PCON] 3D:", e && e.message);
+    if(window.Mock) Mock.toast("이 기기에서 3D를 열지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요", 3200);
+  }).then(() => { g3Busy = false; });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-gd3d]");
+  if(b) gdOpen3D(b.dataset.gd3d === "fresh");
+});
+
+/* 3D 설계 → 앱의 배치 결과.
+   자동 배치를 다시 돌리지 않고, 놓인 자리와 포기 수를 그대로 목록·장보기·인쇄에 씁니다. */
+const PART2TECH = { keyhole:"keyhole", spiral:"spiral", trellis:"trellis", mandala:"mandala",
+                    hugel:"hugel", bedRect:"custom", bedRound:"custom" };
+function gdIs3D(d){ return !!(d && d.groups && d.groups.some(g => "part" in g)); }
+function gdUseDesign(d){
+  const uidOf = {};
+  state.bed = { ...d.bed }; state.sun = d.sun || "S"; state.round = "all";
+  document.getElementById("gdCw").value = d.bed.w;
+  document.getElementById("gdCh").value = d.bed.h;
+  state.elements = [];
+  (d.parts || []).forEach((p, i) => {
+    const tech = PART2TECH[p.t]; if(!tech) return;
+    const w = p.r != null ? p.r*2 : p.w, h = p.r != null ? p.r*2 : (p.t === "trellis" ? 0.9 : p.h);
+    const el = { uid: elemSeq++, tech, w:+w.toFixed(1), h:+h.toFixed(1),
+                 x:+(p.x - w/2).toFixed(2), y:+(p.t === "trellis" ? p.y - 0.12 : p.y - h/2).toFixed(2) };
+    uidOf[i] = el.uid; state.elements.push(el);
+  });
+  const plantOf = id => PLANT_BY_ID[id] || GD_EXTRA[id];
+  const kinds = [...new Set(d.crops.map(c => c.t))].filter(plantOf);
+  state.selected = kinds.filter(id => PLANT_BY_ID[id]);
+  const { S, ox, oy } = plotTransform();
+  const RT = state.elements.map(el => ({ el, meta:null, exPx:ox+el.x*S, eyPx:oy+el.y*S, sx:el.w*S/400, sy:el.h*S/300 }));
+  const place = d.groups.filter(g => plantOf(g.t)).map((g, i) => {
+    const q = { plant:plantOf(g.t), count:g.count, zone:"", reason:"", r:12, _i:i,
+                cx:+(ox+g.x*S).toFixed(1), cy:+(oy+g.y*S).toFixed(1),
+                elUid: uidOf[g.part] != null ? uidOf[g.part] : null };
+    const rt = RT.find(x => x.el.uid === q.elUid);
+    q.spot = rt ? gdSpot(q.cx-(rt.exPx+rt.el.w*S/2), q.cy-(rt.eyPx+rt.el.h*S/2)) : "두둑 밖";
+    q.why = q.plant.note || "";          /* 직접 고른 자리라 자동 배치의 이유 대신 작물 설명을 답니다 */
+    return q;
+  });
+  const R = { plants:kinds.map(plantOf), bed:{...state.bed}, sun:state.sun, S, ox, oy, elements:RT, place };
+  gdPlans = { all:R }; gdSplit = false;
+  gdDesign = gdPendingDesign = d; gdEdited = true;
+  showRound("all");
+  /* 도면의 번호를 아래 목록과 맞춥니다 */
+  d.groups.forEach(g => { g.no = R.noOf.get(g.t) || 0; });
+}
+/* ══════════════ PCON_3D_END ══════════════ */
 
 /* ============================================================
    퍼머컬처ON — 텃밭 디자인 로직
@@ -3786,7 +3897,7 @@ function gdDoSave(){
   if(!lastResult || !lastResult.place){ MK.toast("먼저 배치도를 만들어주세요"); return; }
 
   const d = new Date();
-  const emojis = state.elements.map(e=>TECH_BY_ID[e.tech].emoji).join("") || "🌱";
+  const emojis = [...new Set(state.elements.map(e=>TECH_BY_ID[e.tech].emoji))].join("") || "🌱";
   const g = {
     name: `${emojis} ${state.bed.w}×${state.bed.h}m${gdEdited ? " ✏️" : ""} · ${d.getMonth()+1}/${d.getDate()}`,
     bed: {...state.bed}, sun: state.sun, material: state.material,
@@ -3935,6 +4046,13 @@ function gdOpenGarden(id){
 
 function gdLoadGarden(g){
   /* 직접 고친 설계가 있으면 자동 배치보다 이쪽을 씁니다 */
+  if(gdIs3D(g.design)){                 /* 3D 로 만든 텃밭은 놓인 그대로 되살립니다 */
+    state.material = g.material || null;
+    gdUseDesign(JSON.parse(JSON.stringify(g.design)));
+    goto(3);
+    MK.toast(`"${g.name}" 불러왔어요`);
+    return;
+  }
   gdPendingDesign = g.design || null;
   gdEdited = false;
   if(g.round) state.round = g.round;
