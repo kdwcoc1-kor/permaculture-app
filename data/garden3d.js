@@ -381,15 +381,23 @@ const CSS = `
 .g3-compass{position:absolute;left:12px;top:12px;width:46px;height:46px;pointer-events:none}
 .g3-say{position:absolute;left:50%;top:70px;transform:translateX(-50%);max-width:calc(100% - 40px);background:#26492FF2;color:#fff;border-radius:12px;padding:8px 13px;font-size:14px;font-weight:600;text-align:center;pointer-events:none;transition:opacity .25s;opacity:0;width:max-content}
 .g3-say.on{opacity:1}
+.g3-tag{position:absolute;left:50%;top:70px;transform:translateX(-50%);max-width:calc(100% - 40px);width:max-content;border-radius:12px;padding:9px 15px;font-size:15px;font-weight:700;text-align:center;pointer-events:none;opacity:0;background:#FCFAF1;color:#3A3327;box-shadow:0 2px 10px #0004;z-index:2}
+.g3-tag.on{opacity:1}.g3-tag.good{background:#1F7A3E;color:#fff}.g3-tag.bad{background:#B93A22;color:#fff}
+.g3-klass{position:absolute;left:10px;right:10px;top:68px;height:40px;display:flex;align-items:center;gap:10px;background:#F2C14E;color:#2b2a1c;border-radius:12px;padding:0 5px 0 13px;font-weight:700;font-size:14.5px;box-shadow:0 2px 8px #0003}
+.g3-klass b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}.g3-klass span{white-space:nowrap;font-variant-numeric:tabular-nums}.g3-klass.late{background:#B93A22;color:#fff}.g3-klass button{height:44px;margin:-2px 0;padding:0 12px;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.g3.klass .g3-say,.g3.klass .g3-tag{top:118px}
+.g3-ask input{width:100%;height:46px;border:1.5px solid #CFC7AA;border-radius:12px;padding:0 13px;font:inherit;font-size:16px;background:#fff;color:inherit;-webkit-user-select:text;user-select:text}.g3-ask label{display:block;font-weight:700;font-size:14.5px;margin:12px 0 5px}.g3-ask>div{max-height:100%;overflow:auto}.g3-ask .g3-row{flex-wrap:wrap}
 .g3-card{position:absolute;left:10px;right:10px;bottom:10px;max-width:460px;margin:auto!important;background:#FCFAF1;border-radius:16px;box-shadow:0 5px 22px #0004;padding:12px 14px;max-height:78%;overflow:auto}
 .g3-card h3{font:700 18px/1.25 var(--display,'Gowun Batang',serif);padding-right:44px}.g3-card p{font-size:14px;margin-top:4px}
 .g3-card .x{position:absolute;right:4px;top:4px;width:44px;height:44px;display:grid;place-items:center}
 .g3-facts{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;margin-top:7px!important}.g3-facts b{color:#2F5D3F}
 .g3-acts{display:flex;gap:7px;margin-top:10px!important;flex-wrap:wrap}
 .g3 .b{min-height:44px;padding:0 14px;border-radius:12px;background:#E3EDDC;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.g3-card.mini p,.g3-card.mini .g3-facts,.g3-card.mini .g3-acts:last-child{display:none}.g3-acts.nud{align-items:center}.g3-acts.nud span{font-size:13px;font-weight:600;color:#66644f}.g3-acts.nud .b{width:46px;padding:0}
+.g3 .c.mv{position:sticky;left:0;z-index:1;display:inline-flex;align-items:center;gap:5px;border-color:#DD9A35;box-shadow:6px 0 8px -4px #FCFAF1}.g3 .c.mv.on{background:#DD9A35;border-color:#DD9A35;color:#2b2a1c}
 .g3 .b.k{background:#2F5D3F;color:#fff}.g3 .b.r{background:#F6E0D8;color:#94321F}
 .g3-dock{background:#FCFAF1;min-height:0;display:flex;flex-direction:column}
-.g3-modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#EFEBD9}
+.g3-modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#EFEBD9}
 .g3-modes button{height:48px;font-weight:700;font-size:14px;color:#6b6a55}.g3-modes .on{background:#FCFAF1;color:#26492F;box-shadow:inset 0 3px #2F5D3F}
 .g3-pane{height:210px;overflow:auto;padding:10px 12px 12px;overscroll-behavior:contain}
 .g3-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}.g3-row::-webkit-scrollbar{display:none}
@@ -404,6 +412,7 @@ const CSS = `
 .g3 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:var(--tr,#D9D2B8)}.g3 input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:var(--tr,#D9D2B8)}
 .g3 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#DD9A35;border:3px solid #fff;box-shadow:0 1px 5px #0005}.g3 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#DD9A35;border:3px solid #fff}
 .g3-heat{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px!important}.g3-heat i{flex:1;height:11px;border-radius:9px;background:linear-gradient(90deg,#3B3F7A,#7D5A92,#D9735B,#F2B544,#FFF0A0)}
+.g3-heat.wt i{background:linear-gradient(90deg,#1F4A78,#4A6F88,#94806A,#CBA46F,#EFD9A8)}
 .g3-gantt{display:grid;grid-template-columns:62px repeat(12,minmax(0,1fr));gap:3px 1px;font-size:13px;align-items:center;margin-top:8px!important;position:relative}
 .g3-gantt em{font-style:normal;text-align:center;font-size:13px;color:#66644f}.g3-gantt em.now{color:#fff;background:#2F5D3F;border-radius:6px;font-weight:700}
 .g3-gantt u{height:14px;background:#F0ECDB}.g3-gantt .s{background:#C59A62}.g3-gantt .g{background:#9CC285}.g3-gantt .h{background:#DD9A35}
@@ -415,6 +424,7 @@ const CSS = `
 .g3-list .m{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;margin-top:1px}.g3-list .m svg{width:14px;height:14px;stroke-width:3}
 .g3-list .bad{background:#C4553D}.g3-list .ok{background:#5B9A68}.g3-list .no{background:#C9C2A6}
 .g3-list small{display:block;font-size:13px;color:#66644f}
+.g3-log{list-style:none;padding:0}.g3-log li{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-top:1px solid #E4DDC5;font-size:14px;flex-wrap:wrap}.g3-log span{color:#66644f}
 .g3-lobby{position:absolute;inset:0;background:linear-gradient(#26492F00,#1D3A26E8 46%);display:flex;flex-direction:column;justify-content:flex-end;padding:20px 16px 18px;color:#fff;overflow:auto;z-index:3}
 .g3-lobby>div{max-width:620px;width:100%;margin:auto auto 0!important}
 .g3-lobby h2{font:700 32px/1.15 var(--display,'Gowun Batang',serif)}.g3-lobby p{margin:6px 0 14px;font-size:15px;max-width:34em}
@@ -431,7 +441,7 @@ const CSS = `
 const IC = {
   x:'<path d="M6 6l12 12M18 6L6 18"/>', undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>', redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
   top:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/>', iso:'<path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>', walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M9 21l3-6-2-3 1-5 4 3 3 1M10 7l-3 2-1 3M12 15l3 2 1 4"/>',
-  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>', copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/>', del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', play:'<path d="M7 4l13 8-13 8z"/>', stop:'<path d="M7 5v14M17 5v14"/>', ok:'<path d="M5 13l4 4L19 7"/>', bang:'<path d="M12 5v9M12 18.5v.5"/>', dot:'<path d="M12 12v.01"/>'
+  move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>', cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>', copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/>', del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', play:'<path d="M7 4l13 8-13 8z"/>', stop:'<path d="M7 5v14M17 5v14"/>', ok:'<path d="M5 13l4 4L19 7"/>', bang:'<path d="M12 5v9M12 18.5v.5"/>', dot:'<path d="M12 12v.01"/>'
 };
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const SAVE = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
@@ -464,8 +474,8 @@ function open(design, opts){
     <button data-a="undo" aria-label="되돌리기">${ic("undo")}</button><button data-a="redo" aria-label="다시 하기">${ic("redo")}</button><button data-a="save" class="sv">저장</button></div>
   <div class="g3-stage"><svg class="g3-compass" viewBox="-24 -24 48 48" aria-hidden="true"><circle r="22" fill="#FCFAF1E6"/><g><path d="M0-17L5 2 0-1-5 2z" fill="#C4553D"/><path d="M0 17L5-2 0 1-5-2z" fill="#B9B08F"/><text y="-6" x="0" font-size="0"></text></g></svg>
     <div class="g3-views"><button data-v="iso" class="on">${ic("iso")}비스듬</button><button data-v="top">${ic("top")}위에서</button><button data-v="walk">${ic("walk")}걷기</button><button data-v="cam">${ic("cam")}사진</button></div>
-    <button class="g3-exit" data-v="iso" hidden>걷기 끝내기</button><div class="g3-say" role="status"></div><div class="g3-card" hidden></div></div>
-  <div class="g3-dock"><div class="g3-modes" role="tablist">${[["build","꾸미기"],["sun","햇빛"],["year","한 해"],["check","진단"],["quest","미션"]].map(([k,n])=>`<button role="tab" data-m="${k}">${n}</button>`).join("")}</div><div class="g3-pane"></div></div>`;
+    <button class="g3-exit" data-v="iso" hidden>걷기 끝내기</button><div class="g3-say" role="status"></div><div class="g3-tag" role="status"></div><div class="g3-klass" hidden></div><div class="g3-card" hidden></div></div>
+  <div class="g3-dock"><div class="g3-modes" role="tablist">${[["build","꾸미기"],["sun","햇빛"],["water","물"],["year","한 해"],["check","진단"],["quest","미션"]].map(([k,n])=>`<button role="tab" data-m="${k}">${n}</button>`).join("")}</div><div class="g3-pane"></div></div>`;
   const $=q=>root.querySelector(q), stageEl=$(".g3-stage"), pane=$(".g3-pane"), card=$(".g3-card");
   stageEl.prepend(canvas); document.body.appendChild(root);
   const oldOverflow=document.body.style.overflow; document.body.style.overflow="hidden";
@@ -486,6 +496,16 @@ function open(design, opts){
   };
   const mulch=()=>canvasTex("mulch",(g,n,r)=>{ g.fillStyle="#DDD9C8"; g.fillRect(0,0,n,n); for(let i=0;i<1500;i++){ const k=r(); g.strokeStyle=k<.35?"#F4F1E2":k<.7?"#C2BEA9":"#ABA98F"; g.lineWidth=1.6; const x=r()*n,y=r()*n,a=r()*6; g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*11,y+Math.sin(a)*11); g.stroke(); } });
 
+  /* 흙에 배는 지도: 볕·젖은 정도를 표면 색으로 칠합니다(위를 보는 면에만) */
+  const GM={on:{value:0},map:{value:null},size:{value:new T.Vector2(1,1)}};
+  function soak(m){ m.onBeforeCompile=q=>{ q.uniforms.gOn=GM.on; q.uniforms.gMap=GM.map; q.uniforms.gSize=GM.size;
+    q.vertexShader=q.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vGP; varying float vGU;").replace("#include <project_vertex>","#include <project_vertex>\nvec4 gp=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\ngp=instanceMatrix*gp;\n#endif\nvGP=(modelMatrix*gp).xyz; vGU=normalize(objectNormal).y;");
+    q.fragmentShader=q.fragmentShader.replace("#include <common>","#include <common>\nuniform float gOn; uniform sampler2D gMap; uniform vec2 gSize; varying vec3 vGP; varying float vGU;").replace("#include <color_fragment>","#include <color_fragment>\nif(gOn>0.5){ vec2 u=vGP.xz/gSize+0.5; if(u.x>0.0&&u.y>0.0&&u.x<1.0&&u.y<1.0&&vGP.y<0.95) diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(gMap,u).rgb,0.86*smoothstep(0.45,0.8,abs(vGU))); }"); }; return m; }
+  soak(mat);
+  function gridMap(cells){ const {w,h}=S.bed,d=Math.max(.07,Math.sqrt(w*h/cells)),nx=Math.max(6,Math.round(w/d)),ny=Math.max(6,Math.round(h/d)); if(GM.map.value) GM.map.value.dispose(); const t=new T.DataTexture(new Uint8Array(nx*ny*4).fill(255),nx,ny,T.RGBAFormat); t.colorSpace=T.SRGBColorSpace; t.magFilter=t.minFilter=T.LinearFilter; GM.map.value=t; GM.size.value.set(w,h); const pts=[]; for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) pts.push([(i+.5)*w/nx,(j+.5)*h/ny]); return pts; }
+  function paintMap(vals,ramp){ const t=GM.map.value,D=t.image.data,n=ramp.length-1; vals.forEach((v,i)=>{ const q=clamp(v,0,1)*n,k=Math.min(n-1,Math.floor(q)),f=q-k; for(let c=0;c<3;c++) D[i*4+c]=lerp(ramp[k][c],ramp[k+1][c],f); }); t.needsUpdate=true; dirty=true; }
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+
   /* 하늘 */
   const skyG=new T.SphereGeometry(120,24,16); skyG.setAttribute("color",new T.BufferAttribute(new Float32Array(skyG.attributes.position.count*3),3));
   const sky=new T.Mesh(skyG,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,depthWrite:false})); scene.add(sky);
@@ -495,7 +515,7 @@ function open(design, opts){
 
   const world=new T.Group(), decor=new T.Group(), partsG=new T.Group(), pathsG=new T.Group(), cropsG=new T.Group(), overlay=new T.Group(); scene.add(world); world.add(decor,partsG,pathsG,cropsG,overlay);
   const grassTex=canvasTex("meadow",(g,n,r)=>{ g.fillStyle="#D6D6CC"; g.fillRect(0,0,n,n); for(let i=0;i<70;i++){ const x=r()*n,y=r()*n,q=20+r()*60,w=g.createRadialGradient(x,y,0,x,y,q); const c=r()<.5?"255,255,240":"150,160,130"; w.addColorStop(0,`rgba(${c},.28)`); w.addColorStop(1,`rgba(${c},0)`); g.fillStyle=w; g.fillRect(0,0,n,n); } for(let i=0;i<5200;i++){ g.strokeStyle=["#FFFFF0","#AEB59E","#C3C8B2","#EDF0D8"][i%4]; g.lineWidth=1.3; const x=r()*n,y=r()*n; g.beginPath(); g.moveTo(x,y); g.lineTo(x+(r()-.5)*5,y-4-r()*7); g.stroke(); } },512); grassTex.repeat.set(62,62);
-  const meadowMat=new T.MeshLambertMaterial({color:"#7EB058",map:grassTex}), plotMat=new T.MeshLambertMaterial({map:mulch()}), treeMat=new T.MeshLambertMaterial({color:"#7BB257",flatShading:true});
+  const meadowMat=new T.MeshLambertMaterial({color:"#7EB058",map:grassTex}), plotMat=soak(new T.MeshLambertMaterial({map:mulch()})), treeMat=new T.MeshLambertMaterial({color:"#7BB257",flatShading:true});
   const meadow=new T.Mesh(new T.CircleGeometry(118,48).rotateX(-PI/2),meadowMat); meadow.receiveShadow=true; meadow.position.y=-.03; scene.add(meadow);
   let plot=null;
   const wipe=(g,keep)=>{ for(const o of [...g.children]){ g.remove(o); if(o.isInstancedMesh) o.dispose(); if(!(keep&&o.userData.shared)&&o.geometry&&!o.userData.shared) o.geometry.dispose(); } };
@@ -540,14 +560,14 @@ function open(design, opts){
     for(let k=0;k<q.length-1;k++){ const [ax,az]=q[k],[bx,bz]=q[k+1],L=Math.hypot(bx-ax,bz-az)||1,nx=-(bz-az)/L*r,nz=(bx-ax)/L*r; V(ax+nx,az+nz);V(bx+nx,bz+nz);V(ax-nx,az-nz); V(ax-nx,az-nz);V(bx+nx,bz+nz);V(bx-nx,bz-nz); }
     for(let k=0;k<q.length;k+=2) for(let j=0;j<14;j++){ const a=j/14*TAU,b=(j+1)/14*TAU; V(q[k][0],q[k][1]);V(q[k][0]+Math.cos(b)*r,q[k][1]+Math.sin(b)*r);V(q[k][0]+Math.cos(a)*r,q[k][1]+Math.sin(a)*r); }
     const g=new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute(pos,3)); g.setAttribute("uv",new T.Float32BufferAttribute(uv,2)); g.setAttribute("normal",new T.Float32BufferAttribute(pos.map((_,k)=>k%3===1?1:0),3));
-    const mk=PATHTEX[p.mat]?p.mat:"chip", M=pathMats[mk]||(pathMats[mk]=new T.MeshLambertMaterial({map:PATHTEX[mk](),side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+    const mk=PATHTEX[p.mat]?p.mat:"chip", M=pathMats[mk]||(pathMats[mk]=soak(new T.MeshLambertMaterial({map:PATHTEX[mk](),side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})));
     const m=new T.Mesh(g,M); m.receiveShadow=true; m.userData={k:"path",i}; return m;
   }
   function buildPaths(){ wipe(pathsG); S.paths.forEach((p,i)=>{ if(p.pts.length>1) pathsG.add(ribbon(p,i)); }); }
 
   function hostOf(x,y){ let b=-1,bh=-1; S.parts.forEach((p,i)=>{ if(!GROW[p.t]) return; const t=top(p,x,y); if(t>bh){ bh=t; b=i; } }); return { i:b, y:Math.max(0,bh) }; }
   const growth=id=>mode==="year" ? stage(id,month) : {g:1,ripe:true};
-  const discG=new T.CylinderGeometry(1,1.12,.035,14).translate(0,.017,0), discM=new T.MeshLambertMaterial({color:"#6A4930"});
+  const discG=new T.CylinderGeometry(1,1.12,.035,14).translate(0,.017,0), discM=soak(new T.MeshLambertMaterial({color:"#6A4930"}));
   function buildCrops(){
     wipe(cropsG); const by={}; S.crops.forEach((c,i)=>(by[c.t]=by[c.t]||[]).push(i));
     const M=new T.Matrix4(),q=new T.Quaternion(),U=new T.Vector3(0,1,0),P=new T.Vector3(),Z=new T.Vector3(), free=[];
@@ -572,6 +592,7 @@ function open(design, opts){
     const p=skyG.attributes.position,c=skyG.attributes.color,q=new T.Color(); for(let i=0;i<p.count;i++){ q.copy(lo).lerp(hi,Math.pow(clamp(p.getY(i)/95,0,1),.6)); c.setXYZ(i,q.r,q.g,q.b); } c.needsUpdate=true; scene.fog.color.copy(lo);
     sunBall.position.set(s.x,s.y,s.z).multiplyScalar(105); sunBall.visible=s.alt>-2;
     const a=Math.floor(month)-1,f=month-1-a, sea=A=>C(A[a%12]).lerp(C(A[(a+1)%12]),f); meadowMat.color.copy(sea(GROUND)); plotMat.color.copy(sea(GROUND)).lerp(C("#FFFFFF"),.45); treeMat.color.copy(sea(LEAFS));
+    if(playing==="rain"&&rainT>=0&&rainT<1){ sun.intensity*=.18; hemi.intensity*=.8; const G=C("#8E9DA6"); for(let i=0;i<p.count;i++) c.setXYZ(i,lerp(c.getX(i),G.r,.8),lerp(c.getY(i),G.g,.8),lerp(c.getZ(i),G.b,.8)); scene.fog.color.lerp(G,.8); sunBall.visible=false; }
     shadowDirty=true; dirty=true;
   }
 
@@ -586,15 +607,45 @@ function open(design, opts){
       sum+=v*.5; }
     return sum;
   }
-  let heatMesh=null, heatAvg=0; const RAMP=["#3B3F7A","#7D5A92","#D9735B","#F2B544","#FFF0A0"].map(col);
-  function buildHeat(){
-    if(heatMesh){ overlay.remove(heatMesh); heatMesh.geometry.dispose(); heatMesh=null; }
-    cropMat.transparent=heat; cropMat.opacity=heat?.3:1; cropMat.depthWrite=!heat; cropMat.needsUpdate=true; dirty=true; if(!heat) return;
-    const {w,h}=S.bed, d=Math.max(.1,Math.sqrt(w*h/1500)), nx=Math.max(4,Math.round(w/d)), ny=Math.max(4,Math.round(h/d)), m=Math.floor(month), B=blockers(m);
-    const g=new T.PlaneGeometry(w,h,nx,ny).rotateX(-PI/2).translate(w/2,0,h/2), P=g.attributes.position, c=new Float32Array(P.count*3); let sum=0;
-    for(let i=0;i<P.count;i++){ const x=P.getX(i),z=P.getZ(i),y=hostOf(x,z).y+.03; P.setY(i,y+.02); const v=hours(x,z,y,m,B); sum+=v; const t=clamp(v/10,0,1)*4,k=Math.min(3,Math.floor(t)),q=mix(RAMP[k],RAMP[k+1],t-k); c.set(q,i*3); }
-    heatAvg=sum/P.count; g.setAttribute("color",new T.BufferAttribute(c,3)); heatMesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.86,side:T.DoubleSide})); overlay.add(heatMesh);
-  }
+  let heatAvg=0; const RAMP=["#3B3F7A","#7D5A92","#D9735B","#F2B544","#FFF0A0"].map(rgb);
+  const ghost=v=>{ cropMat.transparent=v<1; cropMat.opacity=v; cropMat.depthWrite=v===1; cropMat.needsUpdate=true; dirty=true; };
+  function buildHeat(){ GM.on.value=heat?1:0; ghost(heat?.4:1); if(!heat) return; const m=Math.floor(month),B=blockers(m),v=gridMap(1500).map(([x,y])=>hours(x,y,hostOf(x,y).y+.03,m,B)); heatAvg=v.reduce((a,b)=>a+b,0)/v.length; paintMap(v.map(q=>q/10),RAMP); }
+
+
+  /* ══ 비와 물 ══
+     흙이 머금은 물을 0~1 로 보는 간단한 비교 모형입니다(실측값 아님).
+     a = 비가 갠 직후 젖은 정도, k = 하루에 마르는 빠르기.
+     k 는 땅 모양 × 그 달의 볕 × 덮은 잎으로 정해집니다.            */
+  const EVAP=[.4,.45,.6,.8,.95,1,1.05,1.1,.85,.65,.5,.4];
+  let rainMm=20, wetDay=0, rainT=-1, wet=null; const WET=["#EFD9A8","#CBA46F","#94806A","#4A6F88","#1F4A78"].map(rgb);
+  function soilAt(x,y){ const h=hostOf(x,y); if(h.i>=0){ const p=S.parts[h.i],d=Math.hypot(x-p.x,y-p.y)/(p.r||1); switch(p.t){ case "spiral": return [lerp(.62,.98,d),lerp(.32,.11,d)]; case "hugel": { const q=clamp((h.y-.05)/Math.max(.1,Math.min(.7,Math.min(p.w,p.h)/2*1.35)),0,1); return [lerp(1,.8,q),lerp(.07,.11,q)]; } case "keyhole": return [lerp(1,.84,d),lerp(.1,.17,d)]; case "bedRect": return [.82,.21]; case "bedRound": return [.85,.18]; case "mandala": return [.88,.16]; default: return [.86,.16]; } }
+    for(const p of S.parts) if((p.t==="water"||p.t==="mandala")&&Math.hypot(x-p.x,y-p.y)<(p.t==="water"?p.r+.22:p.r*.2)) return [1,.06];
+    for(const p of S.paths) for(let i=0;i<p.pts.length-1;i++){ const [ax,ay]=p.pts[i],[bx,by]=p.pts[i+1],l=(bx-ax)**2+(by-ay)**2||1,t=clamp(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l,0,1); if(Math.hypot(x-ax-t*(bx-ax),y-ay-t*(by-ay))<p.w/2) return p.mat==="grav"?[.4,.3]:p.mat==="chip"?[.88,.11]:[.82,.17]; }
+    return [.84,.15]; }
+  function wetAt(x,y,m,B){ const [a,k]=soilAt(x,y), sun=hours(x,y,hostOf(x,y).y+.03,m,B), cover=S.crops.some(c=>Math.hypot(c.x-x,c.y-y)<(SIZE[c.t]||.3)*.45); return { a:a*({5:.5,20:.95,50:1}[rainMm]), k:k*EVAP[m-1]*lerp(.55,1.2,clamp(sun/11,0,1))*(cover?.78:1) }; }
+  const DRY=.4, wetNow=q=>{ if(rainT>=0&&rainT<1) return lerp(.12,q.a,rainT); return q.a*Math.exp(-q.k*wetDay); }, dryDay=(q,id)=>{ const n=INFO[id]&&INFO[id].water, v=n==="dry"?.25:n==="wet"?.5:DRY; return q.a<=v?0:Math.log(q.a/v)/q.k; };
+  function buildWet(){ const on=mode==="water"; if(!on){ GM.on.value=heat?1:0; wet=null; beads(false); dirty=true; return; }
+    GM.on.value=1; ghost(1); const m=Math.floor(month),B=blockers(m),cell=gridMap(1500).map(([x,y])=>wetAt(x,y,m,B));
+    const by={}; S.crops.forEach((c,i)=>{ const q=wetAt(c.x,c.y,m,B),o=by[c.t]=by[c.t]||{t:c.t,i,n:0,day:99,w:0}; o.n++; const dd=dryDay(q,c.t); if(dd<o.day){ o.day=dd; o.i=i; } o.w+=q.a*Math.exp(-q.k*3); }); wet={cell,list:Object.values(by).map(o=>({...o,w:o.w/o.n})).sort((a,b)=>a.day-b.day)}; paintWet(); beads(true); }
+  function paintWet(){ if(wet) paintMap(wet.cell.map(wetNow),WET); }
+  /* 빗줄기와, 나선·키홀·언덕을 타고 흐르는 물방울 */
+  const drops=(()=>{ const n=420,a=new Float32Array(n*6),g=new T.BufferGeometry(); g.setAttribute("position",new T.BufferAttribute(a,3)); const m=new T.LineSegments(g,new T.LineBasicMaterial({color:"#D8ECFA",transparent:true,opacity:.75,fog:false})); m.visible=false; m.frustumCulled=false; m.userData.f=Array.from({length:n},()=>[Math.random()-.5,Math.random(),Math.random()-.5]); world.add(m); return m; })();
+  let beadM=null, beadF=[]; function beads(on){ if(beadM){ world.remove(beadM); beadM.dispose(); beadM=null; } beadF=[]; if(!on) return;
+    S.parts.forEach(p=>{ if(p.t==="spiral") for(let i=0;i<26;i++) beadF.push(t=>{ const u=1-((t*.16+i/26)%1),a=u*PI*3.1-PI/2,q=p.r*(.9-u*.74); return [p.x+Math.cos(a)*q,p.y+Math.sin(a)*q]; }); if(p.t==="keyhole") for(let i=0;i<22;i++) beadF.push(t=>{ let a=i*GA; if(notch(Math.cos(a),Math.sin(a))) a+=PI; const q=p.r*lerp(.27,.94,(t*.3+i*.31)%1); return [p.x+Math.cos(a)*q,p.y+Math.sin(a)*q]; }); if(p.t==="hugel") for(let i=0;i<20;i++) beadF.push(t=>{ const z=p.w>=p.h,l=(i%10-4.5)/10*Math.max(p.w,p.h)*.8,v=(i<10?1:-1)*((t*.3+i*.37)%1)*Math.min(p.w,p.h)*.46; return z?[p.x+l,p.y+v]:[p.x+v,p.y+l]; }); });
+    if(beadF.length){ beadM=new T.InstancedMesh(beadG,beadMat,beadF.length); beadM.visible=false; beadM.frustumCulled=false; world.add(beadM); } }
+  const beadG=new T.SphereGeometry(.017,7,5), beadMat=new T.MeshBasicMaterial({color:"#D5F1FF"}), _m4=new T.Matrix4();
+  function stepRain(t,dt){ const on=playing==="rain"; if(on){ if(rainT<1){ rainT+=dt/4.2; wetDay=0; if(rainT>=1){ rainT=1; light(); } } else { wetDay+=dt*1.15; if(wetDay>=7){ wetDay=7; playing=""; rainT=-1; drawPane(); } } paintWet(); wetLab(); }
+    const fall=on&&rainT<1; if(drops.visible!==fall){ drops.visible=fall; light(); } if(fall){ const {w,h}=S.bed,p=drops.geometry.attributes.position,H=Math.max(3,view.dist*.75); drops.userData.f.forEach((f,i)=>{ f[1]-=dt*(1.5+(i%5)*.12)*({5:.8,20:1,50:1.25}[rainMm]); if(f[1]<0) f[1]+=1; const x=w/2+f[0]*(w+3),z=h/2+f[2]*(h+3),y=f[1]*H,l=rainMm===5?.1:rainMm===20?.18:.28; p.setXYZ(i*2,x,y,z); p.setXYZ(i*2+1,x+.015,y+l,z); }); p.needsUpdate=true; dirty=true; }
+    const run=on&&(rainT>.3)&&wetDay<1.6; if(beadM){ if(beadM.visible!==run){ beadM.visible=run; dirty=true; } if(run){ beadF.forEach((f,i)=>{ const [x,y]=f(t/1000); beadM.setMatrixAt(i,_m4.makeTranslation(x,hostOf(x,y).y+.075,y)); }); beadM.instanceMatrix.needsUpdate=true; dirty=true; } } }
+  const dayName=d=>rainT>=0&&rainT<1?"비가 내립니다":d<.5?"비가 막 갠 뒤":`비 온 뒤 ${Math.round(d)}일째`;
+  function wetLab(){ const e=pane.querySelector(".w1"); if(!e) return; e.textContent=dayName(wetDay); const q=pane.querySelector("#g3Day"); if(q&&document.activeElement!==q) q.value=wetDay; }
+  function wetPane(){ const L=S.bed.w*S.bed.h*rainMm, seas=[[4,"봄"],[7,"여름"],[10,"가을"],[1,"겨울"]], W=wet?wet.list:[], bad=W.filter(o=>{ const n=INFO[o.t]&&INFO[o.t].water; return n==="dry"?o.w>.62:n==="wet"?o.w<.42:false; });
+    pane.innerHTML=`<div class="g3-lab"><b class="w1"></b><button class="b ${playing==="rain"?"k":""}" data-play="rain">${ic(playing==="rain"?"stop":"play")}비 내리기</button></div><input type="range" id="g3Day" aria-label="비 온 뒤 지난 날" min="0" max="7" step=".1" value="${wetDay}"><div class="g3-heat wt">젖음<i></i>마름</div>
+      <div class="g3-row wrap" style="margin-top:9px">${[[5,"가랑비 5mm"],[20,"단비 20mm"],[50,"큰비 50mm"]].map(([k,n])=>`<button class="c ${rainMm===k?"on":""}" data-mm2="${k}">${n}</button>`).join("")}</div><div class="g3-row wrap" style="margin-top:7px">${seas.map(([k,n])=>`<button class="c ${Math.floor(month)===k?"on":""}" data-se="${k}">${n}</button>`).join("")}</div>
+      <p class="g3-hint" style="margin-top:9px">이 밭에 떨어지는 빗물은 약 <b>${Math.round(L).toLocaleString("ko-KR")}리터</b>입니다. (${S.bed.w} × ${S.bed.h}m에 ${rainMm}mm)</p>
+      ${bad.length?`<ul class="g3-list">${bad.map(o=>{ const dry=INFO[o.t].water==="dry"; return `<li><button data-go2="${o.i}"><span class="m bad">${ic("bang")}</span><span><b>${esc(nm(o.t))}, ${dry?"자리가 축축합니다":"자리가 금세 마릅니다"}</b><small>${dry?"마른 땅을 좋아합니다. 나선 꼭대기나 높은 두둑이 어울립니다.":"물을 좋아합니다. 나선 아래쪽, 후겔, 키홀 가운데가 어울립니다."}</small></span></button></li>`; }).join("")}</ul>`:""}
+      ${W.length?`<div class="g3-lab" style="margin-top:12px"><b>물 줄 차례</b><span>먼저 마르는 순서</span></div><ul class="g3-log">${W.slice(0,8).map(o=>`<li><b>${esc(nm(o.t))}</b><span>${o.day<.5?"비가 모자라 바로":o.day>14?"2주 넘게 버팀":`비 온 뒤 ${Math.round(o.day)}일쯤`}</span></li>`).join("")}</ul>`:""}<p class="g3-hint" style="margin-top:9px">두둑 모양, 볕, 덮은 잎으로 견준 어림값입니다. 실제로는 손가락 한 마디 깊이의 흙을 만져 보고 물을 주세요.</p>`; wetLab();
+    pane.querySelector("#g3Day").oninput=e=>{ wetDay=+e.target.value; rainT=-1; if(playing){ playing=""; light(); drawPane(); } paintWet(); wetLab(); }; }
 
   /* ══ 진단 ══ */
   const needSun=id=>{ const s=INFO[id]&&INFO[id].sun; return s==="part"?3.5:s==="shade"?2:6; };
@@ -613,14 +664,30 @@ function open(design, opts){
     const D=[[kinds.size>=5,5,`작물 ${kinds.size}종`,"작물이 5종보다 적습니다","섞어 심을수록 병해충이 한꺼번에 번지지 않습니다."],[fl.length>0,5,`벌을 부르는 꽃 ${fl.length}종`,"벌을 부르는 꽃이 없습니다","메리골드나 보리지를 가장자리에 심어 보세요."],[lg.length>0,4,"흙을 살리는 콩과 작물","콩과 작물이 없습니다","강낭콩이나 완두 뿌리가 질소를 붙잡아 줍니다."],[has("compost")||has("keyhole"),3,"퇴비 자리","퇴비 만들 자리가 없습니다","퇴비통이나 키홀 베드를 놓아 보세요."],[has("water")||has("mandala"),3,"물 자리","물 자리가 없습니다","작은 물확 하나가 익충과 새를 부릅니다."]];
     D.forEach(([y,n,g,h,s])=>{ if(y){ dv+=n; good.push({h:g}); } else iss.push({h,s}); });
     ok.slice(0,12).forEach(p=>good.push({i:p.i,j:p.j,h:`${josa(nm(C[p.i].t),"과","와")} ${nm(C[p.j].t)}`,s:p.r.why}));
-    const sc=N?[["볕",Math.floor(20*sunny/N)],["이웃",clamp(12+ok.length*2-bad.length*5,0,20)],["간격",Math.floor(20*(1-tight/N))],["손 닿기",Math.floor(20*(1-far.length/N))],["다양성과 순환",dv]]:[["볕",0],["이웃",0],["간격",0],["손 닿기",0],["다양성과 순환",dv]];
-    return { sc, total:sc.reduce((a,b)=>a+b[1],0), iss, good, bad, ok, N };
+    const want=clamp(Math.round(S.bed.w*S.bed.h*2.5),6,14), fill=Math.min(1,N/want); if(N&&fill<1) iss.unshift({h:"아직 밭이 비어 있습니다",s:`이 크기의 밭이면 ${want}포기는 심어야 점수가 다 나옵니다. 지금 ${N}포기입니다.`});
+    const sc=N?[["볕",Math.floor(20*fill*sunny/N)],["이웃",Math.floor(fill*clamp(12+ok.length*2-bad.length*5,0,20))],["간격",Math.floor(20*fill*(1-tight/N))],["손 닿기",Math.floor(20*fill*(1-far.length/N))],["다양성과 순환",dv]]:[["볕",0],["이웃",0],["간격",0],["손 닿기",0],["다양성과 순환",dv]];
+    return { sc, total:sc.reduce((a,b)=>a+b[1],0), iss, good, bad, ok, N, allSun:sunny===N };
   }
   function drawLinks(L){
     if(links){ overlay.remove(links); links.children.forEach(m=>m.geometry.dispose()); links=null; dirty=true; } if(!L) return; links=new T.Group();
     const G=new T.MeshBasicMaterial({color:"#3FA35B",depthTest:false,transparent:true,opacity:.9}),B=new T.MeshBasicMaterial({color:"#E0432B",depthTest:false,transparent:true,opacity:.95});
     L.forEach(p=>{ const a=S.crops[p.i],b=S.crops[p.j],hh=c=>hostOf(c.x,c.y).y+cropGeo(c.t,INFO[c.t]).H*.75, A=new T.Vector3(a.x,hh(a),a.y),E=new T.Vector3(b.x,hh(b),b.y),m=A.clone().add(E).multiplyScalar(.5); m.y=Math.max(A.y,E.y)+.18+p.d*.25; const t=new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(A,m,E),14,p.r.type==="bad"?.03:.022,6),p.r.type==="bad"?B:G); t.renderOrder=8; links.add(t); }); overlay.add(links); dirty=true;
   }
+
+  /* ══ 옮기는 동안 바로 알려주기 ══
+     한 포기: 1m 안의 짝 · 간격 · 볕 / 두둑: 함께 가는 작물과 바깥 작물의 짝 */
+  let live=null, tagT=0; const tag=()=>$(".g3-tag");
+  function tell(it,keep){
+    if(it.path||sel.k==="path") return; const C=S.crops, L=[], seen={}; let v="", t="";
+    const add=(i,j)=>{ const a=C[i],b=C[j]; if(a.t===b.t) return; const q=COMP[a.t]&&COMP[a.t][b.t]; if(!q||(q.type!=="good"&&q.type!=="bad")) return; const d=Math.hypot(a.x-b.x,a.y-b.y); if(d>1) return; const k=a.t<b.t?a.t+b.t:b.t+a.t; if(!seen[k]||d<seen[k].d) seen[k]={i,j,d,r:q}; };
+    if(sel.k==="crop"){ const i=sel.i,c=C[i],st=spacing(INFO,c.t); let near=null; C.forEach((e,j)=>{ if(j===i) return; add(i,j); const d=Math.hypot(e.x-c.x,e.y-c.y); if(d<(st+spacing(INFO,e.t))*.3&&(!near||d<near.d)) near={d,t:e.t}; });
+      L.push(...Object.values(seen)); const bad=L.filter(q=>q.r.type==="bad").sort((a,b)=>a.d-b.d)[0], good=L.filter(q=>q.r.type==="good").sort((a,b)=>a.d-b.d);
+      const m=peakMonth(c.t); if(!live||live.i!==i||live.o!==c) live={i,o:c,B:blockers(m).filter(b=>b.i!==i)}; const G=cropGeo(c.t,INFO[c.t]),h=hours(c.x,c.y,hostOf(c.x,c.y).y+G.H*.65,m,live.B),nd=needSun(c.t);
+      if(near){ v="bad"; t=`${josa(nm(near.t),"과","와")} 너무 붙었어요 (${Math.round(near.d*100)}cm)`; } else if(bad){ v="bad"; t=`${nm(C[bad.j].t)}에서 떨어뜨려 주세요 (${Math.round(bad.d*100)}cm)`; } else if(h<nd){ v="bad"; t=`볕이 모자라요: ${h.toFixed(1)}시간, 필요한 볕은 ${nd}시간`; }
+      else if(good.length){ v="good"; t=`${josa(good.slice(0,2).map(q=>nm(C[q.j].t)).join(", "),"과","와")} 좋은 짝`; } else { v="ok"; t=`볕 ${h.toFixed(1)}시간, 괜찮은 자리`; }
+    } else { const on=new Set(it.on), I=[],O=[]; C.forEach((c,i)=>(on.has(c)?I:O).push(i)); if(!I.length) return; I.forEach(i=>O.forEach(j=>add(i,j))); L.push(...Object.values(seen)); const bad=L.filter(q=>q.r.type==="bad"),good=L.filter(q=>q.r.type==="good"); v=bad.length?"bad":good.length?"good":"ok"; const q=bad[0]||good[0]; t=q?`${josa(nm(C[q.i].t),"과","와")} ${nm(C[q.j].t)}, ${bad.length?"떨어뜨려 주세요":"좋은 짝"}`:"둘레에 부딪히는 작물이 없어요"; }
+    drawLinks(L); ring.material.color.set(v==="bad"?"#FF4B2E":v==="good"?"#36C35A":"#FFD54A"); const e=tag(); e.textContent=t; e.className="g3-tag on "+v; $(".g3-say").classList.remove("on"); clearTimeout(tagT); if(!keep) tagT=setTimeout(hush,2600); }
+  function hush(){ live=null; clearTimeout(tagT); tag().className="g3-tag"; ring.material.color.set("#FFD54A"); drawLinks(mode==="check"&&last?[...last.ok,...last.bad]:null); dirty=true; }
 
   /* ══ 미션 ══ */
   const near=(a,b,d)=>{ const A=S.crops.filter(c=>c.t===a),B=S.crops.filter(c=>c.t===b); return A.some(x=>B.some(y=>Math.hypot(x.x-y.x,x.y-y.y)<=d)); };
@@ -630,18 +697,41 @@ function open(design, opts){
     ["bees","벌 손님 부르기","꽃 피는 작물을 세 가지 넘게 심으세요. 메리골드, 보리지, 캐모마일, 라벤더가 있습니다.",()=>new Set(S.crops.map(c=>c.t).filter(t=>FLOWERS.includes(t))).size>=3],
     ["spiral","허브 나선의 비밀","마른 꼭대기에는 로즈마리나 라벤더를, 촉촉한 아래에는 민트나 파슬리를 심으세요.",()=>S.parts.some(p=>p.t==="spiral"&&S.crops.some(c=>["rosemary","lavender"].includes(c.t)&&Math.hypot(c.x-p.x,c.y-p.y)<p.r*.5)&&S.crops.some(c=>["mint","parsley"].includes(c.t)&&Math.hypot(c.x-p.x,c.y-p.y)>p.r*.55&&Math.hypot(c.x-p.x,c.y-p.y)<=p.r))],
     ["loop","버릴 것 없는 밭","퇴비 자리와 물 자리를 모두 마련하세요. 키홀 베드의 퇴비통도 됩니다.",()=>S.parts.some(p=>p.t==="compost"||p.t==="keyhole")&&S.parts.some(p=>p.t==="water"||p.t==="mandala")],
-    ["shade","그늘을 피하는 키다리","키 1.5m가 넘는 작물을 심고도 모든 작물이 필요한 볕을 받게 하세요.",()=>S.crops.some(c=>cropGeo(c.t,INFO[c.t]).H>=1.5)&&S.crops.length>=8&&last&&last.sc[0][1]===20],
+    ["shade","그늘을 피하는 키다리","키 1.5m가 넘는 작물을 심고도 모든 작물이 필요한 볕을 받게 하세요.",()=>S.crops.some(c=>cropGeo(c.t,INFO[c.t]).H>=1.5)&&S.crops.length>=8&&last&&last.allSun],
     ["peace","사이좋은 밭","5종 넘게 심고, 좋은 짝은 세 쌍 이상, 나쁜 짝은 하나도 없게 하세요.",()=>new Set(S.crops.map(c=>c.t)).size>=5&&last&&last.ok.length>=3&&!last.bad.length],
-    ["year","쉬지 않는 밭","봄, 여름, 가을에 모두 거둘 것이 있게 하세요.",()=>[[3,4,5],[6,7,8],[9,10,11]].every(ms=>S.crops.some(c=>ms.some(m=>inYear(c.t,m,"harvest"))))]
+    ["year","쉬지 않는 밭","작물을 4종 넘게 심고, 봄, 여름, 가을에 모두 거둘 것이 있게 하세요.",()=>new Set(S.crops.map(c=>c.t)).size>=4&&[[3,4,5],[6,7,8],[9,10,11]].every(ms=>S.crops.some(c=>ms.some(m=>inYear(c.t,m,"harvest"))))]
   ];
   let last=null, doneQ=new Set(SAVE.get("pcon_3d_quest",[])), touched=false, baseQ=new Set();
   function base(){ last=check(); baseQ=new Set(QUEST.filter(q=>q[3]()).map(q=>q[0])); }
-  function quests(){ if(!touched) return; for(const [id,n,,f] of QUEST) if(!f()) baseQ.delete(id); else if(!doneQ.has(id)&&!baseQ.has(id)){ doneQ.add(id); SAVE.set("pcon_3d_quest",[...doneQ]); say(`미션 완료: ${n}`,2800); } }
+  function quests(){ if(!touched) return; for(const [id,n,,f] of QUEST) if(!f()) baseQ.delete(id); else if(!Q().has(id)&&!baseQ.has(id)){ Q().add(id); if(klass){ keepKlass(); klassBar(); } else SAVE.set("pcon_3d_quest",[...doneQ]); hush(); say(`미션 완료: ${n}`,2800); } }
+
+  /* ══ 모둠 수업 ══  이름과 기록은 이 기기에만 남습니다 */
+  let klass=null, klassT=0; const Q=()=>klass?klass.done:doneQ;
+  const keepKlass=()=>SAVE.set("pcon_3d_klass",klass?{...klass,done:[...klass.done]}:null);
+  const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+  function klassBar(){ const e=$(".g3-klass"); root.classList.toggle("klass",!!klass); e.hidden=!klass; if(!klass) return; const left=Math.max(0,(klass.end-Date.now())/1000); if(!e.firstChild) e.innerHTML=`<b></b><span></span><button data-kend="1">끝내기</button>`; e.children[0].textContent=klass.name; e.children[1].textContent=`${mmss(left)} · 미션 ${klass.done.size}`; e.classList.toggle("late",left<=60); if(left<=0) endKlass(); }
+  function runKlass(k){ klass={...k,done:new Set(k.done)}; $(".g3-klass").innerHTML=""; keepKlass(); clearInterval(klassT); klassT=setInterval(klassBar,500); klassBar(); }
+  function askKlass(){ let mins=20,from="beds"; const d=document.createElement("div"); d.className="g3-ask"; const chips=(k,a,v)=>a.map(([x,n])=>`<button class="c ${x===v?"on":""}" data-${k}="${x}">${n}</button>`).join("");
+    d.innerHTML=`<div role="dialog" aria-label="모둠 수업"><h3>모둠 수업 시작하기</h3><p style="margin-bottom:0">정한 시간 안에 밭을 꾸미고 미션을 풉니다. 끝나면 결과 카드가 나옵니다.</p><label for="g3Kname">모둠 이름이나 별명</label><input id="g3Kname" maxlength="14" autocomplete="off" placeholder="해바라기 모둠"><label>시간</label><div class="g3-row a">${chips("mn",[[10,"10분"],[20,"20분"],[30,"30분"],[40,"40분"]],20)}</div><label>시작하는 밭</label><div class="g3-row z">${chips("fr",[["beds","두둑만 있는 밭"],["blank","빈 밭"],["now","지금 밭"]],"beds")}</div><div class="g3-acts" style="margin-top:18px!important"><button class="b k" data-go="1">시작</button><button class="b" data-no="1">그만두기</button></div></div>`;
+    d.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const q=b.dataset; if(q.no) d.remove(); else if(q.mn){ mins=+q.mn; b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); } else if(q.fr){ from=q.fr; b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); }
+      else if(q.go){ const name=d.querySelector("input").value.trim()||"우리 모둠"; d.remove(); const lb=$(".g3-lobby"); lb&&lb.remove(); if(walk){ setWalk(false); } snap(); if(from==="blank") S=clean(K.blankDesign(4,3)); if(from==="beds"){ S=clean(SETS.find(x=>x.id==="school").make()); S.crops=[]; S.parts=S.parts.filter(x=>x.t!=="compost"&&x.t!=="water"); } after(true); base(); tab=from==="blank"?"part":"fruit"; runKlass({name,mins,end:Date.now()+mins*60000,done:[]}); setMode("quest"); setView("iso"); say(`${name}, 시작!`,2200); } };
+    root.appendChild(d); }
+  async function endKlass(){ if(!klass) return; clearInterval(klassT); const k=klass; klass=null; keepKlass(); klassBar(); if(walk) setWalk(false); root.querySelectorAll(".g3-ask,.g3-lobby").forEach(x=>x.remove()); down=null; ptr.clear(); setMode("build"); hush(); last=check();
+    const kinds=new Set(S.crops.map(c=>c.t)).size, log=SAVE.get("pcon_3d_groups",[]); log.push({name:k.name,at:Date.now(),total:last.total,done:[...k.done],kinds,n:S.crops.length}); SAVE.set("pcon_3d_groups",log.slice(-60));
+    const url=await resultCard(k,last,kinds); const A=[["next","다음 모둠","k"],["","닫기"]]; if(opts.share!==false) A.splice(1,0,["dl","카드 저장"]); const go=await ask(`${esc(k.name)}, 수고했어요`,"카드를 길게 누르면 저장할 수 있습니다.",A,url); if(go==="dl") await shareImg(url,`${k.name}_3D텃밭.jpg`); if(go==="next") askKlass(); else if(!dead) setMode("quest"); }
+  async function resultCard(k,c,kinds){ const f=getComputedStyle(root), disp=(getComputedStyle(document.documentElement).getPropertyValue("--display")||"").trim()||"serif", body=f.fontFamily; try{ await Promise.all([document.fonts.load(`700 60px ${disp}`,k.name+"점"),document.fonts.load(`700 30px ${body}`,"미션")]); }catch(_){}
+    setView("iso",true); ring.visible=false; placeCam(); rd.shadowMap.needsUpdate=true; rd.render(scene,cam); const W=1000,H=1400,o=document.createElement("canvas"); o.width=W; o.height=H; const g=o.getContext("2d"); g.fillStyle="#FCFAF1"; g.fillRect(0,0,W,H);
+    const ph=600,q=Math.max(W/canvas.width,ph/canvas.height),sw=W/q,sh=ph/q; g.drawImage(canvas,(canvas.width-sw)/2,(canvas.height-sh)*.62,sw,sh,0,0,W,ph); dirty=true;
+    g.fillStyle="#26492F"; g.fillRect(0,ph,W,210); g.fillStyle="#fff"; g.textBaseline="alphabetic"; let z=74; do{ g.font=`700 ${z}px ${disp}`; z-=4; }while(g.measureText(k.name).width>640&&z>34); g.fillText(k.name,56,ph+104); g.font=`500 32px ${body}`; g.fillStyle="#DCE8D4"; g.fillText(`작물 ${kinds}종 ${S.crops.length}포기 · 미션 ${k.done.size}개 완료`,56,ph+162);
+    g.textAlign="right"; g.fillStyle="#F2C14E"; g.font=`700 118px ${disp}`; const sx=W-108; g.fillText(c.total,sx,ph+140); g.font=`700 36px ${body}`; g.fillText("점",W-56,ph+138); g.textAlign="left";
+    QUEST.forEach(([id,n],i)=>{ const y=ph+276+Math.floor(i/2)*92,x=i%2?530:56,on=k.done.has(id); g.beginPath(); g.arc(x+24,y,24,0,TAU); g.fillStyle=on?"#5B9A68":"#E2DBC2"; g.fill(); if(on){ g.strokeStyle="#fff"; g.lineWidth=6; g.lineCap=g.lineJoin="round"; g.beginPath(); g.moveTo(x+13,y+1); g.lineTo(x+21,y+10); g.lineTo(x+36,y-9); g.stroke(); } g.fillStyle=on?"#3A3327":"#7d7760"; g.font=`${on?700:500} 30px ${body}`; g.fillText(n,x+64,y+11); });
+    g.fillStyle="#E4DDC5"; g.fillRect(56,ph+634,W-112,3); g.fillStyle="#66644f"; g.font=`500 29px ${body}`; const D=new Date(); g.fillText(`${D.getFullYear()}년 ${D.getMonth()+1}월 ${D.getDate()}일`,56,ph+694); g.textAlign="right"; g.font=`700 33px ${disp}`; g.fillStyle="#2F5D3F"; g.fillText("퍼머컬처ON 3D 텃밭 체험장",W-56,ph+694); g.font=`500 24px ${body}`; g.fillStyle="#7d7760"; g.fillText("점수는 앱 기준으로 셈한 참고값입니다",W-56,ph+738); showSel(); return o.toDataURL("image/jpeg",.9); }
+  async function shareImg(url,name){ try{ const f=new File([await (await fetch(url)).blob()],name,{type:"image/jpeg"}); if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f]}); else { const a=document.createElement("a"); a.href=url; a.download=f.name; a.click(); } }catch(_){} }
 
   /* ══ 바꾸고 되돌리기 ══ */
   let ckT=0;
-  function refresh(all){ if(all) buildDecor(); buildParts(); buildPaths(); buildCrops(); if(heat) buildHeat(); showSel(); light(); }
-  function after(all){ touched=true; refresh(all); btns(); clearTimeout(ckT); ckT=setTimeout(()=>{ if(dead) return; last=check(); quests(); SAVE.set("pcon_3d_draft",S); if(mode==="check"||mode==="quest"||mode==="year"){ const y=pane.scrollTop; drawPane(); pane.scrollTop=y; } },180); }
+  function refresh(all){ if(all) buildDecor(); buildParts(); buildPaths(); buildCrops(); if(heat) buildHeat(); if(mode==="water") buildWet(); showSel(); light(); }
+  function after(all){ touched=true; refresh(all); btns(); clearTimeout(ckT); ckT=setTimeout(()=>{ if(dead) return; last=check(); quests(); SAVE.set("pcon_3d_draft",S); if(mode==="check"||mode==="quest"||mode==="year"||mode==="water"){ const y=pane.scrollTop; drawPane(); pane.scrollTop=y; } },180); }
   const snap=()=>{ hist.push(JSON.stringify(S)); if(hist.length>60) hist.shift(); redo=[]; };
   function edit(fn,all){ snap(); fn(); after(all); }
   function jump(from,to){ if(!from.length) return; to.push(JSON.stringify(S)); S=JSON.parse(from.pop()); pickSel(null); baseQ=new Set(QUEST.filter(q=>q[3]()).map(q=>q[0])); after(true); if(tab==="field") drawPane(); }
@@ -675,19 +765,27 @@ function open(design, opts){
     down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now(),moved:false};
     if(walk) return;
     if(tool==="path"){ const q=onPlane(e,0); if(inBed(q)) down.path=[q]; return; }
-    if(sel&&sel.k!=="path"&&!brush&&!tool){ const h=hit(e); if(h&&h.k===sel.k&&h.i===sel.i){ const o=sel.k==="crop"?S.crops[sel.i]:S.parts[sel.i],y=sel.k==="crop"?hostOf(o.x,o.y).y:0,q=onPlane(e,y); if(q) down.item={o,y,dx:o.x-q[0],dy:o.y-q[1],on:sel.k==="part"&&GROW[o.t]?S.crops.filter(c=>top(o,c.x,c.y)>=0):[]}; } }
+    if(tool==="move"){ const h=hit(e)||nearCrop(e); if(h){ sel=h; card.hidden=true; showSel(); grab(e); } return; }
+    if(sel&&sel.k!=="path"&&!tool){ const h=hit(e); if(h&&h.k===sel.k&&h.i===sel.i) grab(e); }
   });
+  function nearCrop(e){ const q=onSoil(e); let b=-1,bd=.16; q&&S.crops.forEach((c,i)=>{ const d=Math.hypot(c.x-q[0],c.y-q[1]); if(d<bd){ bd=d; b=i; } }); return b<0?null:{k:"crop",i:b}; }
+  function grab(e){ if(sel.k==="path"){ const q=onPlane(e,0); if(q) down.item={path:S.paths[sel.i],q,on:[]}; return; }
+    const o=sel.k==="crop"?S.crops[sel.i]:S.parts[sel.i],y=sel.k==="crop"?hostOf(o.x,o.y).y:0,q=onPlane(e,y); if(q) down.item={o,y,dx:o.x-q[0],dy:o.y-q[1],on:sel.k==="part"?riders(sel.i):[]}; }
+  /* 두둑을 옮길 때 함께 갈 작물. "두둑만"이면 작물은 제자리에 남습니다 */
+  let carry=true; const riders=i=>carry&&GROW[S.parts[i].t]?S.crops.filter(c=>hostOf(c.x,c.y).i===i):[];
+  function slide(it,x,y){ const mx=x-it.o.x,my=y-it.o.y; it.o.x=x; it.o.y=y; it.on.forEach(c=>{ c.x+=mx; c.y+=my; }); }
   let tmpPath=null; function overlayPath(p){ if(tmpPath){ overlay.remove(tmpPath); tmpPath.geometry.dispose(); tmpPath=null; } if(p&&p.length>1){ tmpPath=ribbon({pts:p,w:pw,mat:pm},9); overlay.add(tmpPath); } dirty=true; }
   canvas.addEventListener("pointermove",e=>{ if(!ptr.has(e.pointerId)) return; ptr.set(e.pointerId,e);
     if(pinch&&ptr.size===2){ const [a,b]=[...ptr.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x=(a.clientX+b.clientX)/2,y=(a.clientY+b.clientY)/2; if(!walk){ view.dist=clamp(view.dist*pinch.d/Math.max(20,d),.8,fit()*2.2); pan(x-pinch.x,y-pinch.y); } pinch={d,x,y}; dirty=true; return; }
     if(!down) return; const dx=e.clientX-down.lx,dy=e.clientY-down.ly; if(!down.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8) return; if(!down.moved&&down.item) snap(); down.moved=true; down.lx=e.clientX; down.ly=e.clientY;
     if(walk){ W.yaw-=dx*.0045; W.pit=clamp(W.pit+dy*.0035,-1.1,.6); dirty=true; return; }
     if(down.path){ const q=onPlane(e,0); if(q){ q[0]=clamp(q[0],0,S.bed.w); q[1]=clamp(q[1],0,S.bed.h); const l=down.path[down.path.length-1]; if(Math.hypot(q[0]-l[0],q[1]-l[1])>.1){ down.path.push(q); overlayPath(down.path); } } return; }
-    if(down.item){ const it=down.item,q=onPlane(e,it.y); if(q){ const a=sel.k==="part"?half(it.o):[.04,.04],[x,y]=clampIn(q[0]+it.dx,q[1]+it.dy,a[0],a[1]),mx=x-it.o.x,my=y-it.o.y; it.o.x=x; it.o.y=y; it.on.forEach(c=>{ c.x+=mx; c.y+=my; }); if(sel.k==="part") buildParts(); buildCrops(); showSel(); } return; }
+    if(down.item&&down.item.path){ const it=down.item,q=onPlane(e,0); if(q){ const P=it.path.pts,X=P.map(v=>v[0]),Y=P.map(v=>v[1]),mx=clamp(q[0]-it.q[0],-Math.min(...X),S.bed.w-Math.max(...X)),my=clamp(q[1]-it.q[1],-Math.min(...Y),S.bed.h-Math.max(...Y)); P.forEach(v=>{ v[0]+=mx; v[1]+=my; }); it.q=[it.q[0]+mx,it.q[1]+my]; buildPaths(); dirty=true; } return; }
+    if(down.item){ const it=down.item,q=onPlane(e,it.y); if(q){ const a=sel.k==="part"?half(it.o):[.04,.04],[x,y]=clampIn(q[0]+it.dx,q[1]+it.dy,a[0],a[1]); slide(it,x,y); if(sel.k==="part") buildParts(); buildCrops(); showSel(); tell(it,true); } return; }
     if(e.buttons===2){ pan(dx,dy); return; } view.az-=dx*.0065; view.pol=clamp(view.pol-dy*.0055,.02,1.45); markView(); dirty=true; });
   function pan(dx,dy){ const k=view.dist*2*Math.tan(cam.fov*PI/360)/canvas.clientHeight,c=Math.cos(view.az),s=Math.sin(view.az),L=Math.max(S.bed.w,S.bed.h)*.7; view.tx=clamp(view.tx-(dx*c+dy*s)*k,-L,L); view.tz=clamp(view.tz+(dx*s-dy*c)*k,-L,L); dirty=true; }
   const markView=k=>root.querySelectorAll(".g3-views [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===k));
-  function finishDrag(){ const it=down.item; [it.o,...it.on].forEach(o=>{ o.x=+o.x.toFixed(3); o.y=+o.y.toFixed(3); }); if(down.moved) after(); }
+  function finishDrag(){ const it=down.item; if(it.path) it.path.pts.forEach(v=>{ v[0]=+v[0].toFixed(2); v[1]=+v[1].toFixed(2); }); else [it.o,...it.on].forEach(o=>{ o.x=+o.x.toFixed(3); o.y=+o.y.toFixed(3); }); if(down.moved){ after(); live=null; tell(it); } }
   function up(e){ if(!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); if(pinch){ if(ptr.size<2) pinch=null; down=null; return; } if(!down) return; const d=down;
     if(d.path){ overlayPath(null); if(d.path.length>1&&e.type==="pointerup") edit(()=>S.paths.push({mat:pm,w:pw,pts:d.path.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)])})); }
     else if(d.item&&d.moved) finishDrag(); else if(!d.moved&&e.type==="pointerup") tap(e); down=null; }
@@ -701,24 +799,30 @@ function open(design, opts){
     pickSel(h&&h.k!=="path"?h:null); }
   function plantAt(q,h){
     const [x,y]=clampIn(q[0],q[1],.04,.04);
-    if(brush.k==="part"){ const p={t:brush.t,...PARTS[brush.t]}; delete p.name; const a=half(p); if(a[0]*2>S.bed.w+.02||a[1]*2>S.bed.h+.02){ if(p.r) p.r=Math.min(S.bed.w,S.bed.h)/2*.95; if(p.w) p.w=Math.min(p.w,S.bed.w*.95); if(p.h) p.h=Math.min(p.h,S.bed.h*.95); } const b=half(p); [p.x,p.y]=clampIn(x,y,b[0],b[1]).map(v=>+v.toFixed(3)); edit(()=>S.parts.push(p)); return; }
+    if(brush.k==="part"){ const p={t:brush.t,...PARTS[brush.t]}; delete p.name; const a=half(p); if(a[0]*2>S.bed.w+.02||a[1]*2>S.bed.h+.02){ if(p.r) p.r=Math.min(S.bed.w,S.bed.h)/2*.95; if(p.w) p.w=Math.min(p.w,S.bed.w*.95); if(p.h) p.h=Math.min(p.h,S.bed.h*.95); } const b=half(p); [p.x,p.y]=clampIn(x,y,b[0],b[1]).map(v=>+v.toFixed(3)); edit(()=>S.parts.push(p)); sel={k:"part",i:S.parts.length-1}; showSel(); hintDrag(); return; }
     if(S.crops.length>=420){ say("작물은 420포기까지 심을 수 있어요"); return; }
     let n=0; const id=brush.t, st=spacing(INFO,id), host=hostOf(x,y).i; snap();
-    if(amount==="one"){ const c=S.crops.find(c=>Math.hypot(c.x-x,c.y-y)<(st+spacing(INFO,c.t))*.25); if(c){ hist.pop(); say(`${nm(c.t)}이(가) 이미 있어요`.replace("이(가)",josa(nm(c.t),"이","가").slice(nm(c.t).length))); btns(); return; } S.crops.push({t:id,x:+x.toFixed(3),y:+y.toFixed(3)}); n=1; }
+    if(amount==="one"){ const c=S.crops.find(c=>Math.hypot(c.x-x,c.y-y)<(st+spacing(INFO,c.t))*.25); if(c){ hist.pop(); btns(); pickSel({k:"crop",i:S.crops.indexOf(c)}); return; } S.crops.push({t:id,x:+x.toFixed(3),y:+y.toFixed(3)}); n=1; }
     else if(amount==="row") n=sowInto(S,INFO,id,6,x,y,(a,b)=>Math.abs(b-y)<.01&&(host<0||top(S.parts[host],a,b)>=0),null,st*4);
     else if(amount==="group") n=sowInto(S,INFO,id,7,x,y,(a,b)=>host<0||top(S.parts[host],a,b)>=0,null,st*3);
     else { if(host<0){ hist.pop(); say("채울 두둑을 눌러 주세요"); btns(); return; } const p=S.parts[host]; n=sowInto(S,INFO,id,200,p.x,p.y,(a,b)=>top(p,p.x+(a-p.x)*1.06,p.y+(b-p.y)*1.06)>=0,null,Math.max(...half(p))+st); }
-    if(!n){ hist.pop(); say("간격이 모자라 더 심을 자리가 없어요"); btns(); return; } say(`${nm(id)} ${n}포기를 심었어요`,1300); after(); }
+    if(!n){ hist.pop(); say("간격이 모자라 더 심을 자리가 없어요"); btns(); return; } say(`${nm(id)} ${n}포기를 심었어요`,1300); sel=n===1?{k:"crop",i:S.crops.length-1}:null; after(); if(n===1){ live=null; if(SAVE.get("pcon_3d_tip2",0)) tell({on:[]}); else hintDrag(); } }
+  function hintDrag(){ if(SAVE.get("pcon_3d_tip2",0)) return; SAVE.set("pcon_3d_tip2",1); say("노란 고리가 뜬 동안 바로 끌어서 옮길 수 있습니다",3200); }
   function remove(h){ edit(()=>{ if(h.k==="crop"){ say(`${josa(nm(S.crops[h.i].t),"을","를")} 뽑았어요`); S.crops.splice(h.i,1); } else if(h.k==="path") S.paths.splice(h.i,1); else { const p=S.parts[h.i],n=S.crops.length; if(GROW[p.t]) S.crops=S.crops.filter(c=>hostOf(c.x,c.y).i!==h.i); S.parts.splice(h.i,1); say(n>S.crops.length?`${PARTS[p.t].name}과 작물 ${n-S.crops.length}포기를 치웠어요`.replace(PARTS[p.t].name+"과",josa(PARTS[p.t].name,"과","와")):`${josa(PARTS[p.t].name,"을","를")} 치웠어요`); } sel=null; }); pickSel(null); }
 
   /* ══ 고른 것 카드 ══ */
-  function pickSel(h,quiet){ sel=h; showSel(); if(!h||h.k==="path"){ card.hidden=true; return; } let t="";
+  function pickSel(h,quiet){ if(tag().classList.contains("on")) hush(); sel=h; showSel(); if(!h||h.k==="path"){ card.hidden=true; return; } let t="";
     const X=`<button class="x" data-c="x" aria-label="닫기">${ic("x")}</button>`;
+    const NUD=`<div class="g3-acts nud"><span>5cm씩</span>${[["l","왼쪽","M19 12H5M11 6l-6 6 6 6"],["u","위쪽","M12 19V5M6 11l6-6 6 6"],["d","아래쪽","M12 5v14M6 13l6 6 6-6"],["r","오른쪽","M5 12h14M13 6l6 6-6 6"]].map(([k,n,d])=>`<button class="b" data-c="n${k}" aria-label="${n}으로 5cm"><svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg></button>`).join("")}</div>`;
     if(h.k==="crop"){ const c=S.crops[h.i],p=INFO[c.t]||{},ns=pairs(1).filter(q=>S.crops[q.i].t===c.t||S.crops[q.j].t===c.t), other=q=>nm(S.crops[q.i].t===c.t?S.crops[q.j].t:S.crops[q.i].t), g=[...new Set(ns.filter(q=>q.r.type==="good").map(other))],b=[...new Set(ns.filter(q=>q.r.type==="bad").map(other))]; const ys=(YEAR[c.t]||[]).map(y=>`${y[0]}월 심어 ${y[1]===y[2]?y[1]:y[1]+"~"+y[2]}월`).join(", ");
-      t=`${X}<h3>${esc(nm(c.t))}</h3><p>${esc(p.note||"")}</p><div class="g3-facts"><span><b>키</b> ${p.height||50}cm</span><span><b>간격</b> ${Math.round(spacing(INFO,c.t)*100)}cm</span><span><b>거두기</b> ${ys}</span>${g.length?`<span><b>곁의 좋은 짝</b> ${esc(g.join(", "))}</span>`:""}${b.length?`<span><b style="color:#B4412C">떨어뜨릴 짝</b> ${esc(b.join(", "))}</span>`:""}</div>${walk?"":`<div class="g3-acts"><button class="b" data-c="more">${ic("copy")}더 심기</button><button class="b r" data-c="del">${ic("del")}뽑기</button></div>`}`; }
-    else { const p=S.parts[h.i],n=S.crops.filter(c=>hostOf(c.x,c.y).i===h.i).length,a=half(p); t=`${X}<h3>${PARTS[p.t].name}</h3><p>${PART_TIP[p.t]}</p><div class="g3-facts"><span><b>크기</b> ${p.r?`지름 ${(p.r*2).toFixed(1)}m`:p.h?`${p.w.toFixed(1)} × ${p.h.toFixed(1)}m`:`${p.w.toFixed(1)}m`}</span>${GROW[p.t]?`<span><b>심은 작물</b> ${n}포기</span>`:""}</div>${walk?"":`<div class="g3-acts"><button class="b" data-c="sm" aria-label="작게">작게</button><button class="b" data-c="lg" aria-label="크게">크게</button><button class="b r" data-c="del">${ic("del")}치우기</button></div>`}`; }
-    card.innerHTML=t; card.hidden=false; if(!quiet&&!walk&&!SAVE.get("pcon_3d_tip",0)){ SAVE.set("pcon_3d_tip",1); say("노란 고리가 뜬 것을 끌면 옮겨집니다",3000); } }
-  card.onclick=e=>{ const b=e.target.closest("[data-c]"); if(!b) return; const a=b.dataset.c; if(a==="x") pickSel(null); else if(a==="del") remove(sel); else if(a==="more"){ const t=S.crops[sel.i].t; brush={k:"crop",t}; tab=Object.keys(CAT).find(k=>CAT[k].includes(t))||tab; tool=""; pickSel(null); setMode("build"); say(`밭을 누르면 ${josa(nm(t),"을","를")} 심습니다`); }
+      t=`${X}<h3>${esc(nm(c.t))}</h3><p>${esc(p.note||"")}</p><div class="g3-facts"><span><b>키</b> ${p.height||50}cm</span><span><b>간격</b> ${Math.round(spacing(INFO,c.t)*100)}cm</span><span><b>거두기</b> ${ys}</span>${g.length?`<span><b>곁의 좋은 짝</b> ${esc(g.join(", "))}</span>`:""}${b.length?`<span><b style="color:#B4412C">떨어뜨릴 짝</b> ${esc(b.join(", "))}</span>`:""}</div>${walk?"":`${NUD}<div class="g3-acts"><button class="b" data-c="more">${ic("copy")}더 심기</button><button class="b r" data-c="del">${ic("del")}뽑기</button></div>`}`; }
+    else { const p=S.parts[h.i],n=S.crops.filter(c=>hostOf(c.x,c.y).i===h.i).length,a=half(p); t=`${X}<h3>${PARTS[p.t].name}</h3><p>${PART_TIP[p.t]}</p><div class="g3-facts"><span><b>크기</b> ${p.r?`지름 ${(p.r*2).toFixed(1)}m`:p.h?`${p.w.toFixed(1)} × ${p.h.toFixed(1)}m`:`${p.w.toFixed(1)}m`}</span>${GROW[p.t]?`<span><b>심은 작물</b> ${n}포기</span>`:""}</div>${walk?"":`${NUD}${GROW[p.t]&&n?`<div class="g3-acts"><button class="c ${carry?"on":""}" data-c="with">작물과 함께 옮기기</button><button class="c ${carry?"":"on"}" data-c="only">두둑만 옮기기</button></div>`:""}<div class="g3-acts"><button class="b" data-c="sm" aria-label="작게">작게</button><button class="b" data-c="lg" aria-label="크게">크게</button><button class="b r" data-c="del">${ic("del")}치우기</button></div>`}`; }
+    card.innerHTML=t; card.classList.toggle("mini",tool==="move"); card.hidden=false; clearView(); if(!quiet&&!walk&&!SAVE.get("pcon_3d_tip",0)){ SAVE.set("pcon_3d_tip",1); say("노란 고리가 뜬 것을 끌면 옮겨집니다",3000); } }
+  /* 고른 것이 카드 밑에 깔리면 화면을 비켜 줍니다 */
+  function clearView(){ if(walk||goal||!sel) return; const o=sel.k==="crop"?S.crops[sel.i]:S.parts[sel.i]; placeCam(); cam.updateMatrixWorld(); const v=new T.Vector3(o.x-S.bed.w/2,.1,o.y-S.bed.h/2).project(cam),y=(1-v.y)/2*stageEl.clientHeight; if(y<card.offsetTop-45) return;
+    const k=view.dist*Math.tan(cam.fov*PI/360)*(1-Math.max(90,card.offsetTop*.62)/stageEl.clientHeight*2)/Math.max(.45,Math.cos(view.pol)); goal={...view,tx:o.x-S.bed.w/2+Math.sin(view.az)*k,tz:o.y-S.bed.h/2+Math.cos(view.az)*k}; }
+  card.onclick=e=>{ const b=e.target.closest("[data-c]"); if(!b) return; const a=b.dataset.c; if(a==="x") pickSel(null); else if(a==="del") remove(sel); else if(a==="with"||a==="only"){ carry=a==="with"; pickSel(sel,true); }
+    else if(a[0]==="n"){ const o=sel.k==="crop"?S.crops[sel.i]:S.parts[sel.i],t=view.az+{u:0,l:PI/2,d:PI,r:-PI/2}[a[1]],vx=-Math.sin(t),vy=-Math.cos(t),hz=Math.abs(vx)>Math.abs(vy),h=sel.k==="part"?half(o):[.04,.04],[x,y]=clampIn(o.x+(hz?Math.sign(vx)*.05:0),o.y+(hz?0:Math.sign(vy)*.05),h[0],h[1]); if(Math.hypot(x-o.x,y-o.y)<.001){ say("밭 끝입니다"); return; } edit(()=>{ const it={o,on:sel.k==="part"?riders(sel.i):[]}; slide(it,x,y); [o,...it.on].forEach(q=>{ q.x=+q.x.toFixed(3); q.y=+q.y.toFixed(3); }); }); live=null; tell({on:sel.k==="part"?riders(sel.i):[]}); } else if(a==="more"){ const t=S.crops[sel.i].t; brush={k:"crop",t}; tab=Object.keys(CAT).find(k=>CAT[k].includes(t))||tab; tool=""; pickSel(null); setMode("build"); say(`밭을 누르면 ${josa(nm(t),"을","를")} 심습니다`); }
     else if(a==="sm"||a==="lg"){ const i=sel.i,p=S.parts[i],k=a==="lg"?1.12:1/1.12; snap(); const on=GROW[p.t]?S.crops.filter(c=>hostOf(c.x,c.y).i===i):[], lim=Math.min(S.bed.w,S.bed.h); if(p.r) p.r=+clamp(p.r*k,p.t==="stone"?.08:.15,lim/2).toFixed(3); if(p.w) p.w=+clamp(p.w*k,.4,S.bed.w).toFixed(3); if(p.h) p.h=+clamp(p.h*k,.3,S.bed.h).toFixed(3); const q=half(p); [p.x,p.y]=clampIn(p.x,p.y,q[0],q[1]); if(a==="sm") on.forEach(c=>{ c.x=p.x+(c.x-p.x)/1.12; c.y=p.y+(c.y-p.y)/1.12; }); after(); pickSel({k:"part",i},true); } };
 
   /* ══ 아래 판 ══ */
@@ -735,8 +839,9 @@ function open(design, opts){
     queue=[]; root.querySelectorAll("[data-m]").forEach(b=>{ b.classList.toggle("on",b.dataset.m===mode); b.setAttribute("aria-selected",b.dataset.m===mode); });
     if(mode==="build"){
       const cats=[["field","밭"],["part","두둑·구조"],...Object.keys(CAT).map(k=>[k,CATNAME[k]])];
-      pane.innerHTML=`<div class="g3-row wrap">${cats.map(([k,n])=>`<button class="c ${k===tab&&!tool?"on":""}" data-t="${k}">${n}</button>`).join("")}<button class="c ${tool==="path"?"on":""}" data-t="path">통로 긋기</button><button class="c ${tool==="erase"?"on":""}" data-t="erase">지우개</button></div><div class="in"></div>`; const box=pane.querySelector(".in");
+      pane.innerHTML=`<div class="g3-row wrap"><button class="c mv ${tool==="move"?"on":""}" data-t="move">${ic("move")}옮기기</button>${cats.map(([k,n])=>`<button class="c ${k===tab&&!tool?"on":""}" data-t="${k}">${n}</button>`).join("")}<button class="c ${tool==="path"?"on":""}" data-t="path">통로 긋기</button><button class="c ${tool==="erase"?"on":""}" data-t="erase">지우개</button></div><div class="in"></div>`; const box=pane.querySelector(".in");
       if(tool==="path") box.innerHTML=`<p class="g3-hint" style="margin:10px 0 8px">밭 위를 손가락으로 그으면 길이 납니다.</p><div class="g3-row wrap">${Object.keys(PATHMAT).map(k=>`<button class="c ${pm===k?"on":""}" data-pm="${k}">${PATHMAT[k].name}</button>`).join("")}</div><div class="g3-row wrap" style="margin-top:7px">${[.35,.5,.7].map(v=>`<button class="c ${pw===v?"on":""}" data-pw="${v}">폭 ${v*100}cm</button>`).join("")}</div>`;
+      else if(tool==="move") box.innerHTML=`<p class="g3-hint" style="margin-top:10px">작물 한 포기, 두둑, 길을 바로 끌어 옮기세요. 빈 땅을 끌면 화면이 돌아갑니다. 짧게 누르면 5cm씩 옮기는 단추가 나옵니다.</p>`;
       else if(tool==="erase") box.innerHTML=`<p class="g3-hint" style="margin-top:10px">지울 작물, 두둑, 길을 누르세요. 두둑을 지우면 그 위의 작물도 함께 치워집니다. 잘못 지웠다면 위쪽 화살표로 되돌립니다.</p>`;
       else if(tab==="field") box.innerHTML=`<div class="g3-size">${[["w","가로"],["h","세로"]].map(([k,n])=>`<div>${n}<button class="b" data-sz="${k}-" aria-label="${n} 줄이기">−</button><b>${S.bed[k].toFixed(1)}m</b><button class="b" data-sz="${k}+" aria-label="${n} 늘리기">+</button></div>`).join("")}</div><div class="g3-row wrap"><span class="g3-hint" style="flex:none">트인 쪽</span>${[["S","남쪽"],["E","동쪽"],["W","서쪽"],["N","북쪽"]].map(([k,n])=>`<button class="c ${S.sun===k?"on":""}" data-sun="${k}">${n}</button>`).join("")}</div><p class="g3-hint" style="margin-top:6px">남쪽이 아니면 반대편에 높이 2.6m 벽이 서고, 볕 계산에 들어갑니다.</p><div class="g3-row wrap" style="margin-top:9px"><button class="b" data-lobby="1">예시 텃밭 고르기</button><button class="b r" data-clear="1">모두 치우기</button></div>`;
       else { const ids=tab==="part"?Object.keys(PARTS):CAT[tab]; box.innerHTML=`<div class="g3-shelf">${ids.map(id=>`<button data-b="${id}" class="${brush&&brush.t===id?"on":""}"><span></span>${tab==="part"?PARTS[id].name:nm(id)}</button>`).join("")}</div>${tab==="part"?`<p class="g3-hint">${brush&&brush.k==="part"?PART_TIP[brush.t]:"고른 뒤 밭을 누르면 놓입니다."}</p>`:`<div class="g3-row wrap">${[["one","한 포기"],["row","한 줄"],["group","한 무리"],["bed","두둑 채우기"]].map(([k,n])=>`<button class="c ${amount===k?"on":""}" data-am="${k}">${n}</button>`).join("")}</div>`}`;
@@ -744,6 +849,7 @@ function open(design, opts){
     } else if(mode==="sun"){
       pane.innerHTML=`<div class="g3-lab"><b class="m1"></b><span class="m2"></span></div><input type="range" id="g3Hour" aria-label="시각" min="5" max="20" step=".25" value="${hour}" style="--tr:linear-gradient(90deg,#8A7DA8,#F2C14E 30%,#FFE9A3 50%,#F2C14E 72%,#C76F5A)"><div class="g3-lab"><b class="m3"></b><span>전남 고흥 하늘 기준</span></div><input type="range" id="g3Mon" aria-label="달" min="1" max="12" step="1" value="${Math.floor(month)}"><div class="g3-row wrap"><button class="b ${playing==="day"?"k":""}" data-play="day">${ic(playing==="day"?"stop":"play")}하루 돌려보기</button><button class="b ${heat?"k":""}" data-heat="1">볕 지도 ${heat?"끄기":"보기"}</button></div>${heat?`<div class="g3-heat">0시간<i></i>10시간 이상</div><p class="g3-hint">맑은 날 직사광이 닿는 시간입니다. 밭 평균 ${heatAvg.toFixed(1)}시간. 그 달에 자라는 작물의 그늘까지 셉니다.</p>`:`<p class="g3-hint" style="margin-top:7px">열매채소는 하루 6시간 넘는 볕이 필요합니다.</p>`}`; sunLab();
       pane.querySelector("#g3Hour").oninput=e=>{ hour=+e.target.value; playing=""; light(); sunLab(); }; pane.querySelector("#g3Mon").oninput=e=>{ month=+e.target.value; light(); sunLab(); if(heat){ clearTimeout(ckT); ckT=setTimeout(()=>{ buildHeat(); drawPane(); },120); } };
+    } else if(mode==="water"){ wetPane();
     } else if(mode==="year"){
       const kinds=[...new Set(S.crops.map(c=>c.t))];
       pane.innerHTML=`<div class="g3-lab"><b class="m3"></b><button class="b ${playing==="year"?"k":""}" data-play="year">${ic(playing==="year"?"stop":"play")}한 해 돌려보기</button></div><input type="range" id="g3Mon" aria-label="달" min="1" max="12.95" step=".05" value="${month}"><div class="todo"></div>${kinds.length?`<div class="g3-gantt"><span></span>${Array.from({length:12},(_,i)=>`<em data-mm="${i+1}">${i+1}</em>`).join("")}${kinds.map(k=>`<span>${esc(nm(k))}</span>${Array.from({length:12},(_,i)=>{ const m=i+1,s=stage(k,m+.01); return `<u class="${inYear(k,m,"harvest")?"h":inYear(k,m,"sow")&&!(PEREN[k])?"s":s.g>0?"g":""}"></u>`; }).join("")}`).join("")}</div><p class="g3-key" style="margin-top:9px"><span><i style="background:#C59A62"></i>심기</span><span><i style="background:#9CC285"></i>자람</span><span><i style="background:#DD9A35"></i>거두기</span></p>`:`<p class="g3-hint">작물을 심으면 열두 달 달력이 여기에 나옵니다.</p>`}`; yearLab();
@@ -752,38 +858,40 @@ function open(design, opts){
       last=check(); const c=last; drawLinks([...c.ok,...c.bad]);
       pane.innerHTML=c.N?`<div class="g3-score"><div><strong>${c.total}</strong><span>점</span></div><div class="g3-bars">${c.sc.map(([n,v])=>`<span>${n}</span><i class="${v<12?"lo":""}" style="--v:${v*5}%"></i><span>${v}</span>`).join("")}</div></div><p class="g3-hint" style="margin-top:8px">초록 줄은 좋은 짝, 빨간 줄은 떨어뜨릴 짝입니다. 점수는 앱 기준으로 셈한 참고값입니다.</p><ul class="g3-list">${c.iss.map((q,i)=>`<li><button data-iss="${i}"><span class="m bad">${ic("bang")}</span><span><b>${esc(q.h)}</b><small>${esc(q.s)}</small></span></button></li>`).join("")}${c.good.map((q,i)=>`<li><button data-good="${i}"><span class="m ok">${ic("ok")}</span><span><b>${esc(q.h)}</b>${q.s?`<small>${esc(q.s)}</small>`:""}</span></button></li>`).join("")}</ul>`:`<p class="g3-hint">아직 심은 작물이 없습니다. 꾸미기에서 몇 포기 심고 돌아오세요.</p>`;
     } else {
-      last=last||check(); pane.innerHTML=`<div class="g3-lab"><b>${doneQ.size} / ${QUEST.length} 완료</b>${doneQ.size?`<button class="b" data-qr="1">처음부터 다시</button>`:""}</div><ul class="g3-list">${QUEST.map(([id,n,d])=>`<li><button data-q="${id}"><span class="m ${doneQ.has(id)?"ok":"no"}">${ic(doneQ.has(id)?"ok":"dot")}</span><span><b>${n}</b><small>${d}${baseQ.has(id)&&!doneQ.has(id)?" 불러온 밭에 이미 들어 있습니다. 빈 밭에서 도전해 보세요.":""}</small></span></button></li>`).join("")}</ul>`;
+      last=last||check(); const log=SAVE.get("pcon_3d_groups",[]); pane.innerHTML=`<div class="g3-lab"><b>${Q().size} / ${QUEST.length} 완료</b>${klass?"":`<button class="b k" data-kl="1">모둠 수업 시작하기</button>`}</div><ul class="g3-list">${QUEST.map(([id,n,d])=>`<li><button data-q="${id}"><span class="m ${Q().has(id)?"ok":"no"}">${ic(Q().has(id)?"ok":"dot")}</span><span><b>${n}</b><small>${d}${baseQ.has(id)&&!Q().has(id)?" 불러온 밭에 이미 들어 있습니다. 빈 밭에서 도전해 보세요.":""}</small></span></button></li>`).join("")}</ul>${klass?"":`${log.length?`<div class="g3-lab" style="margin-top:14px"><b>모둠 기록</b><button class="b r" data-kc="1">기록 지우기</button></div><ul class="g3-log">${log.slice().reverse().map(q=>{ const D=new Date(q.at); return `<li><b>${esc(q.name)}</b><span>${D.getMonth()+1}월 ${D.getDate()}일 · 미션 ${q.done.length}개 · ${q.total}점</span></li>`; }).join("")}</ul>`:""}${doneQ.size?`<button class="b" data-qr="1" style="margin-top:12px">내 미션 처음부터 다시</button>`:""}`}`;
     }
   }
   function sunLab(){ const q=k=>pane.querySelector(k); if(q(".m1")) q(".m1").textContent=clock(hour); if(q(".m2")) q(".m2").textContent=sunText(); if(q(".m3")) q(".m3").textContent=mname(month); const h=q("#g3Hour"); if(h&&document.activeElement!==h) h.value=hour; }
   function yearLab(){ const m=Math.floor(month),kinds=[...new Set(S.crops.map(c=>c.t))],a=kinds.filter(k=>inYear(k,m,"sow")).map(nm),b=kinds.filter(k=>inYear(k,m,"harvest")).map(nm),up=kinds.filter(k=>stage(k,month).g>0).length; const q=pane.querySelector(".todo"); if(!q) return; pane.querySelector(".m3").textContent=mname(month); q.innerHTML=kinds.length?`<p class="g3-todo"><b>심기</b> ${esc(a.join(", ")||"없음")}</p><p class="g3-todo"><b>거두기</b> ${esc(b.join(", ")||"없음")}</p>${up<kinds.length/3?`<p class="g3-todo">빈 땅이 많은 때입니다. 풋거름이나 볏짚으로 흙을 덮어 주세요.</p>`:""}`:""; pane.querySelectorAll("[data-mm]").forEach(e=>e.classList.toggle("now",+e.dataset.mm===m)); const s=pane.querySelector("#g3Mon"); if(s&&document.activeElement!==s) s.value=month; }
-  function setMode(m){ const was=mode; mode=m; playing=""; if(m!=="build"){ brush=null; tool=""; } if(m!=="sun"&&heat){ heat=false; buildHeat(); } if(m!=="check") drawLinks(null); if(m==="sun") month=Math.floor(month); if(m==="build"||m==="check"||m==="quest"){ month=6; hour=10.5; } if(m==="year") hour=11; pickSel(null); light(); if(was==="year"||m==="year") buildCrops(); pane.scrollTop=0; drawPane(); }
+  function setMode(m){ const was=mode; mode=m; playing=""; if(m!=="build"){ brush=null; tool=""; } if(m!=="sun"&&heat){ heat=false; buildHeat(); } if(m!=="check") drawLinks(null); if(m==="sun") month=Math.floor(month); if(m==="water"){ month=7; hour=10.5; wetDay=0; rainT=-1; } if(m==="build"||m==="check"||m==="quest"){ month=6; hour=10.5; } if(m==="year") hour=11; pickSel(null); light(); if(was==="year"||m==="year") buildCrops(); if(was==="water"||m==="water") buildWet(); drops.visible=false; pane.scrollTop=0; drawPane(); }
   pane.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset, keep=()=>{ const s=pane.querySelector(".g3-row"),x=s?s.scrollLeft:0,f=pane.querySelector(".g3-shelf"),y=f?f.scrollLeft:0; drawPane(); const s2=pane.querySelector(".g3-row"),f2=pane.querySelector(".g3-shelf"); if(s2) s2.scrollLeft=x; return [f2,y]; };
-    if(d.t){ if(d.t==="path"||d.t==="erase"){ tool=tool===d.t?"":d.t; } else { tool=""; tab=d.t; } brush=null; pickSel(null); keep(); }
+    if(d.t){ if(d.t==="path"||d.t==="erase"||d.t==="move"){ tool=tool===d.t?"":d.t; } else { tool=""; tab=d.t; } brush=null; pickSel(null); keep(); }
     else if(d.b){ const k=tab==="part"?"part":"crop"; brush=brush&&brush.t===d.b?null:{k,t:d.b}; pickSel(null); const [f,y]=keep(); if(f) f.scrollLeft=y; if(brush) say(`밭을 누르면 ${josa(k==="part"?PARTS[d.b].name:nm(d.b),"을","를")} ${k==="part"?"놓습니다":"심습니다"}`,1500); }
     else if(d.am){ amount=d.am; const [f,y]=keep(); if(f) f.scrollLeft=y; } else if(d.pm){ pm=d.pm; keep(); } else if(d.pw){ pw=+d.pw; keep(); }
     else if(d.sz){ edit(()=>{ const k=d.sz[0],v=S.bed[k]; S.bed[k]=+clamp(v+(d.sz[1]==="+"?1:-1)*(v<2||(v===2&&d.sz[1]==="-")?.2:.5),.6,Math.max(12,v)).toFixed(1); S.parts.forEach(p=>{ const lim=Math.min(S.bed.w,S.bed.h)/2; if(p.r>lim) p.r=lim; if(p.w>S.bed.w) p.w=S.bed.w; if(p.h>S.bed.h) p.h=S.bed.h; const a=half(p); [p.x,p.y]=clampIn(p.x,p.y,a[0],a[1]); }); S.crops=S.crops.filter(c=>c.x<=S.bed.w&&c.y<=S.bed.h); S.paths.forEach(p=>p.pts.forEach(q=>{ q[0]=clamp(q[0],0,S.bed.w); q[1]=clamp(q[1],0,S.bed.h); })); },true); setView("iso"); keep(); }
     else if(d.sun){ edit(()=>S.sun=d.sun,true); keep(); } else if(d.lobby) lobby(true); else if(d.clear){ edit(()=>{ S.parts=[]; S.crops=[]; S.paths=[]; },true); say("밭을 비웠어요. 위쪽 화살표로 되돌릴 수 있습니다",2600); }
-    else if(d.play){ playing=playing===d.play?"":d.play; if(playing==="day"&&hour>19) hour=5.5; if(playing==="year"){ month=1; } drawPane(); }
+    else if(d.play){ playing=playing===d.play?"":d.play; if(playing==="day"&&hour>19) hour=5.5; if(playing==="year"){ month=1; } if(d.play==="rain"){ rainT=playing?0:-1; wetDay=0; light(); paintWet(); } drawPane(); }
+    else if(d.mm2||d.se){ if(d.mm2) rainMm=+d.mm2; else month=+d.se; playing=""; rainT=-1; light(); buildWet(); const y=pane.scrollTop; drawPane(); pane.scrollTop=y; } else if(d.go2) focusOn(+d.go2);
     else if(d.heat){ heat=!heat; buildHeat(); drawPane(); } else if(d.iss||d.good){ const q=d.iss?last.iss[+d.iss]:last.good[+d.good]; if(q.i!=null) focusOn(q.i); }
+    else if(d.kl) askKlass(); else if(d.kc) ask("모둠 기록을 모두 지울까요?","이 기기에 남은 모둠 이름과 점수가 지워지고, 되돌릴 수 없습니다.",[["y","지우기","r"],["","그만두기"]]).then(k=>{ if(k==="y"){ SAVE.set("pcon_3d_groups",[]); drawPane(); } });
     else if(d.qr){ doneQ.clear(); SAVE.set("pcon_3d_quest",[]); drawPane(); } else if(d.q) setMode("build"); };
   root.querySelector(".g3-modes").onclick=e=>{ const b=e.target.closest("[data-m]"); if(b) setMode(b.dataset.m); };
-  stageEl.addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; const v=b.dataset.v; if(v==="walk") setWalk(true); else if(v==="cam") photo(); else { if(walk) setWalk(false); setView(v); markView(v); } });
+  stageEl.addEventListener("click",e=>{ if(e.target.closest("[data-kend]")){ ask("수업을 끝낼까요?","지금까지 꾸민 밭으로 결과 카드를 만듭니다.",[["y","끝내고 카드 보기","k"],["","계속하기"]]).then(k=>{ if(k==="y") endKlass(); }); return; } const b=e.target.closest("[data-v]"); if(!b) return; const v=b.dataset.v; if(v==="walk") setWalk(true); else if(v==="cam") photo(); else { if(walk) setWalk(false); setView(v); markView(v); } });
 
   async function photo(){ placeCam(); const rv=ring.visible; ring.visible=false; rd.render(scene,cam); const url=canvas.toDataURL("image/jpeg",.9); ring.visible=rv; dirty=true; const k=await ask("내 텃밭 사진","사진을 길게 누르면 저장할 수 있습니다.",opts.share===false?[["","닫기"]]:[["dl","사진 저장","k"],["","닫기"]],url);
-    if(k==="dl"){ try{ const f=new File([await (await fetch(url)).blob()],"퍼머컬처ON_3D텃밭.jpg",{type:"image/jpeg"}); if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f]}); else { const a=document.createElement("a"); a.href=url; a.download=f.name; a.click(); } }catch(_){} } }
+    if(k==="dl") await shareImg(url,"퍼머컬처ON_3D텃밭.jpg"); }
 
   /* 저장할 모양: 2D 도면이 쓰는 묶음(groups)과 번호까지 채워 돌려줍니다 */
   function result(){ const d=JSON.parse(JSON.stringify(S)),by={}; d.crops.forEach(c=>{ const h=hostOf(c.x,c.y).i,k=c.t+"@"+h; (by[k]=by[k]||{t:c.t,part:h,n:0,x:0,y:0}); by[k].n++; by[k].x+=c.x; by[k].y+=c.y; });
     const G=Object.values(by).map(g=>({t:g.t,name:nm(g.t),emoji:(INFO[g.t]&&INFO[g.t].emoji)||"",count:g.n,shown:g.n,part:g.part,x:+(g.x/g.n).toFixed(3),y:+(g.y/g.n).toFixed(3)})).sort((a,b)=>a.y-b.y||a.x-b.x),no={}; let n=0; G.forEach(g=>g.no=no[g.t]||(no[g.t]=++n)); d.groups=G; return d; }
 
   /* ══ 첫 화면 ══ */
-  function lobby(back){ const L=document.createElement("div"); L.className="g3-lobby"; const mine=!back&&!design&&draft&&draft.bed&&(draft.crops||[]).length+(draft.parts||[]).length>0;
-    L.innerHTML=`<div><h2>${back?"예시 텃밭 고르기":"3D 텃밭 체험장"}</h2><p>${back?"고르면 지금 밭이 바뀝니다. 되돌리기로 언제든 돌아올 수 있습니다.":"두둑을 놓고 작물을 심은 다음, 해를 돌리고 한 해를 넘겨 보세요. 밭 사이를 직접 걸어 볼 수도 있습니다."}</p><div class="pick">${mine?`<button class="go" data-p="draft">이어서 하기<small>${draft.bed.w} × ${draft.bed.h} m, 작물 ${draft.crops.length}포기</small></button>`:""}${SETS.map(p=>`<button data-p="${p.id}">${p.name}<small>${p.sub}</small></button>`).join("")}${back?`<button data-p="">그만두기<small>지금 밭으로 돌아갑니다</small></button>`:""}</div></div>`;
-    L.onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; const id=b.dataset.p; L.remove(); if(!id) return; if(back) snap(); S=clean(id==="draft"?draft:SETS.find(p=>p.id===id).make()); if(!back){ hist=[]; redo=[]; START=JSON.stringify(S); } if(back) after(true); else { refresh(true); btns(); } base(); touched=true; if(id==="blank") tab="part"; setMode("build"); setView("iso"); if(!back) say(id==="blank"?"두둑부터 하나 놓아 보세요":"끌면 돌아가고, 누르면 이름이 나옵니다",2800); }; stageEl.appendChild(L); }
+  function lobby(back){ const L=document.createElement("div"); L.className="g3-lobby"; const kl=!back&&SAVE.get("pcon_3d_klass",null), live2=kl&&kl.end>Date.now(); const mine=!back&&!design&&draft&&draft.bed&&(draft.crops||[]).length+(draft.parts||[]).length>0;
+    L.innerHTML=`<div><h2>${back?"예시 텃밭 고르기":"3D 텃밭 체험장"}</h2><p>${back?"고르면 지금 밭이 바뀝니다. 되돌리기로 언제든 돌아올 수 있습니다.":"두둑을 놓고 작물을 심은 다음, 해를 돌리고 한 해를 넘겨 보세요. 밭 사이를 직접 걸어 볼 수도 있습니다."}</p><div class="pick">${mine?`<button class="go" data-p="draft">${live2?esc(kl.name)+" 수업 이어가기":"이어서 하기"}<small>${draft.bed.w} × ${draft.bed.h} m, 작물 ${draft.crops.length}포기</small></button>`:""}${SETS.map(p=>`<button data-p="${p.id}">${p.name}<small>${p.sub}</small></button>`).join("")}${back?"":`<button data-p="klass">모둠 수업<small>시간을 재고 미션을 풀어 결과 카드 받기</small></button>`}${back?`<button data-p="">그만두기<small>지금 밭으로 돌아갑니다</small></button>`:""}</div></div>`;
+    L.onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; const id=b.dataset.p; if(id==="klass"){ askKlass(); return; } L.remove(); if(!id) return; if(back) snap(); S=clean(id==="draft"?draft:SETS.find(p=>p.id===id).make()); if(!back){ hist=[]; redo=[]; START=JSON.stringify(S); } if(back) after(true); else { refresh(true); btns(); } base(); touched=true; if(id==="blank") tab="part"; setMode("build"); setView("iso"); if(id==="draft"&&live2){ runKlass(kl); baseQ=new Set(); setMode("quest"); return; } if(!back) say(id==="blank"?"두둑부터 하나 놓아 보세요":"끌면 돌아가고, 누르면 이름이 나옵니다",2800); }; stageEl.appendChild(L); }
 
   async function close(force){ if(!force&&JSON.stringify(S)!==START){ const k=await ask("저장하지 않고 나갈까요?","고친 내용은 이 기기에 임시로 남아, 체험장에서 이어서 할 수 있습니다.",[["stay","계속 꾸미기","k"],["go","나가기"]]); if(k!=="go") return; }
-    dead=true; clearTimeout(ckT); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("keydown",keys); Object.values(tex).forEach(t=>t.dispose()); partCache.forEach(G=>{ G.g.dispose(); G.w&&G.w.dispose(); }); rd.dispose(); if(rd.forceContextLoss) rd.forceContextLoss(); document.body.style.overflow=oldOverflow; root.remove(); if(opts.onClose) opts.onClose(); }
+    dead=true; clearInterval(klassT); clearTimeout(tagT); clearTimeout(ckT); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("keydown",keys); Object.values(tex).forEach(t=>t.dispose()); partCache.forEach(G=>{ G.g.dispose(); G.w&&G.w.dispose(); }); rd.dispose(); if(rd.forceContextLoss) rd.forceContextLoss(); document.body.style.overflow=oldOverflow; root.remove(); if(opts.onClose) opts.onClose(); }
   $(".g3-top").onclick=e=>{ const b=e.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a; if(a==="close") close(); if(a==="undo") jump(hist,redo); if(a==="redo") jump(redo,hist); if(a==="save"){ if(!S.crops.length){ say("작물을 한 포기라도 심고 저장해 주세요"); return; } const d=result(); SAVE.set("pcon_3d_draft",S); START=JSON.stringify(S); if(opts.onSave&&opts.onSave(d)!==false) close(true); else say("저장했어요"); } };
   function keys(e){ if(root.querySelector(".g3-ask")){ if(e.key==="Escape") root.querySelector(".g3-ask").remove(); return; } if(e.key==="Escape"){ if(walk){ setWalk(false); setView("iso"); } else if(brush||tool||sel){ brush=null; tool=""; pickSel(null); drawPane(); } return; } if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){ e.preventDefault(); e.shiftKey?jump(redo,hist):jump(hist,redo); } if((e.key==="Delete"||e.key==="Backspace")&&sel&&!walk) remove(sel);
     if(walk&&/^Arrow|^[wasd]$/.test(e.key)){ e.preventDefault(); const k=e.key,f=k==="ArrowUp"||k==="w"?1:k==="ArrowDown"||k==="s"?-1:0; if(f) W.to=[W.x+Math.sin(W.yaw)*f*.7,W.z-Math.cos(W.yaw)*f*.7]; if(k==="ArrowLeft"||k==="a") W.yaw-=.14; if(k==="ArrowRight"||k==="d") W.yaw+=.14; dirty=true; } }
@@ -802,13 +910,13 @@ function open(design, opts){
     if(walk&&W.to){ const dx=W.to[0]-W.x,dz=W.to[1]-W.z,l=Math.hypot(dx,dz),s=Math.min(l,dt*1.5); if(l<.02) W.to=null; else { W.x+=dx/l*s; W.z+=dz/l*s; } dirty=true; }
     if(playing==="day"){ hour+=dt*1.7; if(hour>=19.8){ hour=5.2; } light(); sunLab(); }
     if(playing==="year"){ const o=Math.floor(month*10); month+=dt*.75; if(month>=12.95){ month=12.95; playing=""; drawPane(); } if(Math.floor(month*10)!==o||!playing){ light(); buildCrops(); yearLab(); } }
-    if(fly(t)) dirty=true;
+    if(mode==="water") stepRain(t,dt); if(fly(t)) dirty=true;
     if(dirty){ dirty=false; if(shadowDirty){ rd.shadowMap.needsUpdate=true; shadowDirty=false; } placeCam(); wallSee(); rd.render(scene,cam); } }
 
   refresh(true); btns(); base(); touched=true; drawPane(); resize(); setView("iso",true); if(!design) lobby(false); raf=requestAnimationFrame(tick);
   return { close:()=>close(true), get design(){ return result(); },
     /* 검사용 창구 */
-    _t:{ get S(){return S;}, get st(){ return {mode,month,hour,walk,sel,brush,hist:hist.length,heatAvg,done:[...doneQ]}; }, check, hours:(x,y,m)=>hours(x,y,.03,m,blockers(m)), sunAt, stage, setMode, setView:k=>setView(k,true), rd, scene, view, info:()=>rd.info.render,
+    _t:{ get S(){return S;}, get wet(){return wet;}, get klass(){return klass;}, endAt(ms){ klass.end=Date.now()+ms; }, setDay(d){ wetDay=d; paintWet(); wetLab(); }, soilAt, get tag(){ return tag().className+"|"+tag().textContent; }, get st(){ return {mode,month,hour,walk,sel,brush,hist:hist.length,heatAvg,done:[...doneQ]}; }, check, hours:(x,y,m)=>hours(x,y,.03,m,blockers(m)), sunAt, stage, setMode, setView:k=>setView(k,true), rd, scene, view, info:()=>rd.info.render,
       screen(x,y,h){ placeCam(); cam.updateMatrixWorld(); const v=new T.Vector3(x-S.bed.w/2,h||0,y-S.bed.h/2).project(cam),b=canvas.getBoundingClientRect(); return [b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]; }, set(o){ if("hour" in o) hour=o.hour; if("month" in o) month=o.month; light(); buildCrops(); } } };
 }
 window.PCON_3D = { open, YEAR, sunAt };
