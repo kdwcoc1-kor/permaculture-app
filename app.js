@@ -146,6 +146,66 @@ const NoteDB = {
   }
 };
 
+/* ── 일지 백업 ──
+   일지는 폰 안에만 있어서 폰을 바꾸면 사라집니다. 사진까지 파일 하나에 담습니다.
+   서버로는 아무것도 보내지 않습니다. */
+const blobToDataURL = b => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result); r.onerror = () => rej(r.error);
+  r.readAsDataURL(b);
+});
+
+/* 앱(Capacitor)의 웹뷰는 내려받기가 안 되므로 파일·공유 플러그인이 있어야 합니다 */
+const isNativeApp = () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const canExportNotes = () => !isNativeApp() ||
+  !!(Capacitor.Plugins && Capacitor.Plugins.Filesystem && Capacitor.Plugins.Share);
+
+async function exportNotes(){
+  const list = await NoteDB.all();
+  const notes = [];
+  for(const n of list){
+    notes.push({ id: n.id, ts: n.ts, crop: n.crop || "", body: n.body || "",
+                 photo: n.photo ? await blobToDataURL(n.photo) : null });
+  }
+  const text = JSON.stringify({ app: "permaculture-on", type: "notes", version: 1, notes });
+  const d = new Date(), p = x => String(x).padStart(2, "0");
+  const name = `permaculture-notes-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
+
+  if(isNativeApp()){
+    const { Filesystem, Share } = Capacitor.Plugins;
+    const f = await Filesystem.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
+    await Share.share({ title: "관찰 일지 백업", files: [f.uri] });
+    return;
+  }
+  const file = new File([text], name, { type: "application/json" });
+  if(navigator.canShare && navigator.canShare({ files: [file] })){
+    await navigator.share({ files: [file], title: "관찰 일지 백업" });
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* 같은 id 는 건너뜁니다 — 두 번 불러와도 겹치지 않고, 지금 기록을 덮어쓰지 않습니다 */
+async function importNotes(file){
+  const data = JSON.parse(await file.text());
+  if(!data || data.app !== "permaculture-on" || data.type !== "notes" || !Array.isArray(data.notes))
+    throw new Error("format");
+  const have = new Set((await NoteDB.all()).map(n => n.id));
+  let added = 0, skipped = 0;
+  for(const n of data.notes){
+    if(!n || typeof n.id !== "string" || !Number.isFinite(n.ts) || have.has(n.id)){ skipped++; continue; }
+    let photo = null;
+    if(typeof n.photo === "string" && n.photo.startsWith("data:image/"))
+      photo = await (await fetch(n.photo)).blob();
+    await NoteDB.put({ id: n.id, ts: n.ts, crop: String(n.crop || ""), body: String(n.body || ""), photo });
+    have.add(n.id); added++;
+  }
+  return { added, skipped };
+}
+
 let noteFormOpen = false;
 let noteShowAll  = false;
 let noteUrls     = [];   // 그릴 때마다 만든 objectURL — 다시 그리기 전에 반납합니다
@@ -211,7 +271,13 @@ async function renderNotes(){
     ${form}
     ${list.length ? `<div class="card note-list">${rows}</div>` : ""}
     ${!noteShowAll && list.length > 5
-      ? `<button class="note-more" id="note-more">${list.length - 5}개 더 보기</button>` : ""}`;
+      ? `<button class="note-more" id="note-more">${list.length - 5}개 더 보기</button>` : ""}
+    <div class="note-actions">
+      ${list.length && canExportNotes() ? `<button class="note-btn ghost" id="note-export">일지 백업하기</button>` : ""}
+      <button class="note-btn ghost" id="note-import">백업 불러오기</button>
+      <input type="file" id="note-import-file" accept=".json,application/json" hidden>
+    </div>
+    <p class="sec-desc">일지는 이 폰에만 저장됩니다. 가끔 백업해 두세요.</p>`;
 
   /* ── 이벤트 ── */
   const open = $("#note-open");
@@ -262,6 +328,25 @@ async function renderNotes(){
       save.disabled = false; save.textContent = "저장";
       alert("저장하지 못했습니다. 저장 공간이 가득 찼을 수 있어요.");
     }
+  });
+
+  const exp = $("#note-export");
+  if(exp) exp.addEventListener("click", async () => {
+    exp.disabled = true;
+    try { await exportNotes(); }
+    catch(e){ if(!/abort|cancel/i.test((e && (e.name + e.message)) || "")) alert("백업하지 못했습니다. 다시 시도해 주세요."); }
+    exp.disabled = false;
+  });
+  const imp = $("#note-import"), impFile = $("#note-import-file");
+  if(imp) imp.addEventListener("click", () => impFile.click());
+  if(impFile) impFile.addEventListener("change", async () => {
+    const f = impFile.files && impFile.files[0];
+    if(!f) return;
+    try {
+      const r = await importNotes(f);
+      await renderNotes();
+      alert(`${r.added}개를 불러왔습니다.` + (r.skipped ? ` ${r.skipped}개는 이미 있거나 읽을 수 없어 건너뛰었습니다.` : ""));
+    } catch(e){ alert("퍼머컬처ON 일지 백업 파일이 아니거나 읽을 수 없습니다."); }
   });
 
   $$("#note-body [data-del]").forEach(b => b.addEventListener("click", async () => {
