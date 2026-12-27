@@ -14,7 +14,7 @@ window.PCON_CONFIG = {
   SUPABASE_ANON_KEY: "sb_publishable_Ww6JJOtQz1uLlreXsbToVw_38X6X5Mx",
 
   // 카카오 로그인 후 돌아올 주소. 비워두면 현재 주소로 돌아옵니다.
-  REDIRECT_URL: "https://poetic-scone-037eac.netlify.app/",
+  REDIRECT_URL: "https://kdwcoc1-kor.github.io/permaculture-app/",
 
   // 저장할 수 있는 텃밭 개수 (서버의 03_functions.sql 값과 같아야 함)
   // v1.0 은 완전 무료 — 남용 방지선으로만 둡니다
