@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<!-- 퍼머컬처ON — 숲밭 설계실
+     index.html 의 PCON_FOREST 가 iframe 으로 엽니다. 설계는 이 기기(localStorage pcon_forest_v1)에 자동 저장됩니다.
+     식물 표는 아래 SP, 심는 간격·키·꽃·열매 달은 그 표만 고치면 됩니다. -->
+<html lang="ko"><head><meta charset="utf-8">
+<title>숲밭 설계실</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:dark;--ink:#26492F;--ink2:#2F5D3F;--ink3:#3d7050;--paper:#FCFAF1;--dim:#c3d6bf;--yuja:#F0B04A;--soil:#e2703a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#cfe2e2;color:var(--paper);font:15px/1.45 'Pretendard Variable',Pretendard,-apple-system,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--yuja);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.box{background:var(--ink);border-radius:14px}
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;justify-content:space-between;max-width:620px;margin:auto;pointer-events:none}
+#top>*{pointer-events:auto;display:flex;padding:3px}
+#top button{padding:0 12px;border-radius:11px;display:flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+#top button:disabled{opacity:.35}
+.on{background:var(--paper)!important;color:var(--ink)!important}
+</style></head><body>
+<canvas id="gl" aria-label="3D 정원"></canvas>
+<div id="top">
+ <div class="box"><button id="vPlan">평면</button><button id="v3d" class="on">3D</button></div>
+ <div class="box"><button id="timeB" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span id="timeT"></span></button></div>
+ <div class="box"><button id="undo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="menuB" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+</div>
+<style>
+#compass{position:fixed;right:12px;top:72px;width:46px;height:46px;border-radius:50%;background:var(--ink);padding:0;min-height:0}
+#compass span{display:block;height:100%;font-size:13px;font-weight:600;line-height:1;padding-top:14px;position:relative}
+#compass span::before{content:"";position:absolute;left:50%;top:4px;margin-left:-4px;border:4px solid transparent;border-top:0;border-bottom:7px solid var(--yuja)}
+#back{position:fixed;left:10px;top:72px;display:flex;align-items:center;gap:2px;padding:0 14px 0 8px;font-weight:500}
+#tag{position:fixed;left:0;top:0;background:var(--paper);color:var(--ink);font-weight:600;border-radius:8px;padding:4px 10px;pointer-events:none;white-space:nowrap}
+#toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:500;max-width:70vw;text-align:center;pointer-events:none;transition:opacity .3s;opacity:0}
+#bot{position:fixed;left:10px;right:10px;bottom:10px;max-width:480px;margin:auto;display:grid;gap:8px;pointer-events:none}
+#bot>*{pointer-events:auto}
+#panel{padding:10px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain}
+#panel p{margin:4px 4px 6px;color:var(--dim)}#panel b{font-weight:600;color:var(--paper)}
+.row{display:flex;gap:6px;margin-bottom:8px}.row:last-child{margin-bottom:0}
+.row>*{flex:1}
+.btn{background:var(--ink2);border-radius:10px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn i,.sp i{width:12px;height:12px;border-radius:50%;flex:none}
+.sl{background:var(--ink2);border-radius:10px;padding:6px 10px 2px;display:block}
+.sl span{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);white-space:nowrap}.sl span b{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:30px;background:none;margin:0;display:block;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#5d8576}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--yuja);margin-top:-9px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#5d8576}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--yuja)}
+#tools{display:flex;padding:4px;gap:2px}
+#tools button{flex:1;border-radius:11px;padding:6px 0 5px;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:500}
+.grp{font-size:13px;color:var(--dim);margin:10px 4px 6px}
+.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sp{background:var(--ink2);border-radius:10px;display:flex;align-items:center;gap:7px;padding:0 9px;font-size:14px;text-align:left}
+.cal{display:grid;grid-template-columns:5.6em repeat(12,minmax(0,1fr));gap:3px 2px;align-items:center;font-size:13px}
+.cal u{height:16px;border-radius:3px;background:var(--ink2);text-decoration:none;position:relative}
+.cal em{font-style:normal;color:var(--dim);text-align:center}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.nums div{background:var(--ink2);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--dim)}.nums b{display:block;font-size:22px;line-height:1.2}
+.grad{height:12px;border-radius:6px;background:linear-gradient(90deg,#3d3a86,#b0538c,#f2914a,#ffe45c);margin:4px}
+.warn{color:var(--yuja)!important}
+</style>
+<button id="compass" aria-label="북쪽을 위로"><span>북</span></button>
+<button id="back" class="box"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>앱으로</button>
+<div id="tag" hidden></div><div id="toast" role="status"></div>
+<div id="bot"><div id="panel" class="box"></div>
+<div id="tools" class="box"></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="../vendor/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),T=window.THREE,PI=Math.PI,HALF=20,LAT=34.6*PI/180;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* 식물: L층 h키 c폭 d간격 k성장속도 ev상록 g잎 a단풍 f꽃[달,색] r열매[달,색] sun필요햇빛시간 s모양 fy열매시작 */
+const SP={
+yuja:{n:'유자나무',L:'교목',h:3.5,c:3.2,d:3.5,k:.2,ev:1,g:'#2f7a3a',f:[[5,6],'#ffffff'],r:[[10,11,12],'#ffc400'],sun:6,s:'tree',fy:4},
+gam:{n:'감나무',L:'교목',h:6.5,c:5,d:5.5,k:.16,g:'#4b9140',a:'#e0762c',f:[[5],'#f4edb4'],r:[[10,11],'#ff6a1a'],sun:6,s:'tree',fy:4},
+maesil:{n:'매실나무',L:'교목',h:4.5,c:4.4,d:4.5,k:.2,g:'#64a548',a:'#d3b23c',f:[[2,3],'#ffd9e4'],r:[[5,6],'#b5d64a'],sun:6,s:'tree',fy:3},
+fig:{n:'무화과',L:'교목',h:3.4,c:3.6,d:3.5,k:.3,g:'#59a04c',a:'#dcc246',r:[[8,9,10],'#7a2f5e'],sun:6,s:'tree',fy:2,big:1},
+granate:{n:'석류나무',L:'교목',h:3.6,c:2.8,d:3.2,k:.2,g:'#5a9c40',a:'#e8c22e',f:[[5,6,7],'#ff4a2a'],r:[[9,10],'#d8324a'],sun:6,s:'tree',fy:4},
+maple:{n:'단풍나무',L:'교목',h:5,c:4.4,d:4,k:.16,g:'#6aa544',a:'#d8261c',sun:4,s:'tree'},
+camel:{n:'동백나무',L:'교목',h:3.8,c:2.6,d:2.8,k:.13,ev:1,g:'#1f6137',f:[[12,1,2,3],'#e0203c'],sun:3,s:'tree',fy:3},
+bori:{n:'뜰보리수',L:'관목',h:2.6,c:2.3,d:2.4,k:.35,g:'#7fa86a',a:'#cdb457',f:[[4,5],'#f6eebc'],r:[[6],'#ee2a2a'],sun:5,s:'shrub',fy:2,nf:1},
+blue:{n:'블루베리',L:'관목',h:1.5,c:1.3,d:1.4,k:.4,g:'#5b9a58',a:'#cf3524',f:[[4,5],'#fff4f4'],r:[[6,7,8],'#3b4fae'],sun:6,s:'shrub',fy:2},
+tea:{n:'차나무',L:'관목',h:1.1,c:1.2,d:.9,k:.35,ev:1,g:'#3c8a3c',f:[[10,11],'#ffffff'],r:[[4,5],'#b9e05a'],sun:3,s:'shrub',fy:3,leafy:1},
+hyd:{n:'수국',L:'관목',h:1.2,c:1.4,d:1.3,k:.5,g:'#57a050',a:'#c9b04c',f:[[6,7],'#7f8fff'],sun:3,s:'shrub',fy:1,bigf:1},
+com:{n:'컴프리',L:'초본',h:.8,c:.9,d:.9,k:1.5,g:'#4f9845',f:[[5,6,7],'#b48be6'],sun:3,s:'herb'},
+rose:{n:'로즈마리',L:'초본',h:.9,c:.9,d:.9,k:.8,ev:1,g:'#6b9480',f:[[3,4,5],'#8fa6ff'],sun:6,s:'herb'},
+gujeol:{n:'구절초',L:'초본',h:.5,c:.5,d:.45,k:1.5,g:'#6aa256',f:[[9,10],'#ffffff'],sun:5,s:'herb'},
+eoksae:{n:'참억새',L:'초본',h:1.6,c:1.3,d:1.2,k:1,g:'#86aa50',a:'#dcb866',f:[[9,10,11],'#f3e6d4'],sun:6,s:'grass'},
+maek:{n:'맥문동',L:'지피',h:.35,c:.45,d:.35,k:1.5,ev:1,g:'#2c6b3a',f:[[6,7,8],'#a37be0'],sun:1,s:'grass'},
+clover:{n:'토끼풀',L:'지피',h:.16,c:.7,d:.55,k:2,g:'#4fa548',f:[[5,6,7],'#fffdf2'],sun:4,s:'mat',nf:1},
+tomato:{n:'토마토',L:'채소',h:1.5,c:.6,d:.6,k:9,on:[5,9],g:'#4c9440',f:[[6],'#ffe14d'],r:[[7,8,9],'#f03522'],sun:6,s:'col'},
+lettuce:{n:'상추',L:'채소',h:.25,c:.32,d:.3,k:9,on:[3,6],g:'#8fcb4a',r:[[4,5,6],'#c8ec86'],sun:4,s:'mat',leafy:1},
+pump:{n:'호박',L:'덩굴',h:.5,c:2.2,d:2,k:9,on:[5,10],g:'#4e9a3e',f:[[6,7],'#ffc92e'],r:[[8,9,10],'#f08a24'],sun:6,s:'mat',bigr:1}
+};
+const LAYERS=['교목','관목','초본','지피','덩굴','채소'];
+const lin=h=>new T.Color(h).convertSRGBToLinear();
+
+/* ---------- 상태 ---------- */
+let S={items:[],m:10,h:14,y:8,next:1},hist=[],tool='hand',sheet=null,view='3d',act='gam',mix=[],mixOn=false,zone='path',pathW=1.2,sel=[],heat=false,heatData=null,under=null,playing=0;
+const size={};for(const k in SP)size[k]={h:SP[k].h,c:SP[k].c};
+let gap=SP.gam.d,wild=25;
+const plants=()=>S.items.filter(i=>i.t==='p');
+const push=()=>{hist.push(JSON.stringify(S.items));if(hist.length>60)hist.shift();ui()};
+const save=()=>{try{localStorage.setItem('pcon_forest_v1',JSON.stringify({S,under:under&&{src:under.src,w:under.w,o:under.o}}))}catch(e){try{localStorage.setItem('pcon_forest_v1',JSON.stringify({S}))}catch(e){}}};
+const toast=t=>{$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,2200)};
+
+/* ---------- 장면 ---------- */
+let R;try{R=new T.WebGLRenderer({canvas:$('gl'),antialias:true})}catch(e){$('panel').textContent='이 기기에서는 3D 화면을 열 수 없어요. 다른 브라우저로 열어 주세요.';throw e}
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));T.ColorManagement.enabled=false;R.useLegacyLights=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.5,400);scene.background=new T.Color();
+const hemi=new T.HemisphereLight(0xffffff,0x8a7a5a,.75),sunL=new T.DirectionalLight(0xffffff,1);
+sunL.castShadow=true;sunL.shadow.mapSize.set(2048,2048);Object.assign(sunL.shadow.camera,{left:-29,right:29,top:29,bottom:-29,near:5,far:130});sunL.shadow.bias=-.0012;sunL.shadow.normalBias=.05;
+scene.add(hemi,sunL,sunL.target);
+const groundM=new T.MeshLambertMaterial(),ground=new T.Mesh(new T.PlaneGeometry(40,40),groundM);ground.rotation.x=-PI/2;ground.receiveShadow=true;scene.add(ground);
+const slab=new T.Mesh(new T.BoxGeometry(40,1.6,40),new T.MeshLambertMaterial({color:lin('#8f5a38')}));slab.position.y=-.82;scene.add(slab);
+{const g=(st,o)=>{const p=[];for(let i=-20;i<=20;i+=st)p.push(i,0,-20,i,0,20,-20,0,i,20,0,i);const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(p,3));const l=new T.LineSegments(b,new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:o,depthWrite:false}));l.position.y=.012;scene.add(l)};g(1,.13);g(5,.32)}
+const zoneG=new T.Group(),draft=new T.Group(),marks=new T.Group();scene.add(zoneG,draft,marks);
+
+/* ---------- 식물 모양 ---------- */
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+function mk(){return{p:[],n:[],c:[],i:[]}}
+function toGeo(o){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(o.n,3));g.setAttribute('color',new T.Float32BufferAttribute(o.c,3));g.setIndex(o.i);return g}
+function leaf(o,pos,face,nor,s,w,br,r){
+ const a=V(r()-.5,r()-.5,r()-.5).cross(face).normalize(),b=face.clone().cross(a).normalize(),k=o.p.length/3;
+ for(const[v,t]of[[a,s],[b,s*w],[a,-s],[b,-s*w]]){o.p.push(pos.x+v.x*t,pos.y+v.y*t,pos.z+v.z*t);o.n.push(nor.x,nor.y,nor.z);o.c.push(br,br,br)}
+ o.i.push(k,k+1,k+2,k,k+2,k+3)}
+function blade(o,ang,out,h,w,br,y0=0){
+ const dx=Math.cos(ang),dz=Math.sin(ang),k=o.p.length/3,px=-dz*w,pz=dx*w;
+ for(const[x,y,z]of[[dx*out*.12,y0,dz*out*.12],[dx*out*.45+px,y0+(h-y0)*.72,dz*out*.45+pz],[dx*out,h,dz*out],[dx*out*.45-px,y0+(h-y0)*.72,dz*out*.45-pz]]){o.p.push(x,y,z);o.n.push(dx*.35,.93,dz*.35);o.c.push(br*(.6+y*.5),br*(.6+y*.5),br*(.6+y*.5))}
+ o.i.push(k,k+2,k+1,k,k+3,k+2)}
+function stick(o,a,b,r1,r2){const d=b.clone().sub(a).normalize(),u=(Math.abs(d.y)>.9?V(1,0,0):V(0,1,0)).cross(d).normalize(),v=d.clone().cross(u),k=o.p.length/3,N=6;
+ for(let i=0;i<N;i++){const t=i/N*2*PI,n=u.clone().multiplyScalar(Math.cos(t)).addScaledVector(v,Math.sin(t));for(const[q,r]of[[a,r1],[b,r2]]){o.p.push(q.x+n.x*r,q.y+n.y*r,q.z+n.z*r);o.n.push(n.x,n.y,n.z);o.c.push(1,1,1)}}
+ for(let i=0;i<N;i++){const a0=k+i*2,b0=k+(i+1)%N*2;o.i.push(a0,b0,a0+1,b0,b0+1,a0+1)}}
+function ball(o,p,rx,ry){const g=new T.IcosahedronGeometry(1,1),q=g.attributes.position,k=o.p.length/3;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i);o.p.push(p.x+x*rx,p.y+y*ry,p.z+z*rx);o.n.push(x,y,z);o.c.push(1,1,1);o.i.push(k+i)}g.dispose()}
+function shapes(id){
+ const sp=SP[id],r=rng([...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),A=mk(),W=mk(),F=mk(),B=mk(),s=sp.s,dir=()=>{const y=r()*2-1,t=r()*2*PI,q=Math.sqrt(1-y*y);return V(q*Math.cos(t),y,q*Math.sin(t))};
+ if(s==='grass'){for(let i=0;i<90;i++){const e=r();blade(A,r()*2*PI,.12+e*.4,.95-e*.45,.018+r()*.012,.8+r()*.4)}
+  for(let i=0;i<16;i++)blade(F,r()*2*PI,.05+r()*.2,1.02+r()*.25,.03,1.2,.55)}
+ else{
+  const cfg={tree:[13,.33,.19,800,.054],shrub:[8,.14,.22,330,.072],herb:[6,.1,.22,90,.13],mat:[9,.15,.17,80,.14],col:[7,.08,.2,110,.13]}[s];let[nb,lo,R0,N,ls]=cfg;if(sp.big)ls*=1.35;
+  const bl=[];for(let i=0;i<nb;i++){const e=(i+.5)/nb,a=i*2.4+r(),q=s==='mat'?Math.sqrt(e)*.33:s==='col'?.18:.3*Math.sin(PI*(.18+.77*e));bl.push(V(Math.cos(a)*q,s==='mat'?.4+r()*.2:lerp(lo+R0*.75,1-R0,e),Math.sin(a)*q))}
+  const mid=V(0,s==='tree'?.55:.35,0),spot=()=>{const b=bl[r()*nb|0],u=dir(),q=b.clone().addScaledVector(u,R0*(.62+.38*r()));q.y=Math.max(q.y,.03);return[q,u]};
+  for(let i=0;i<N;i++){const[q,u]=spot(),nor=q.clone().sub(mid).normalize().multiplyScalar(.7).add(u.clone().multiplyScalar(.6)).add(V(0,.25,0)).normalize(),face=nor.clone().add(dir().multiplyScalar(.55)).normalize();leaf(A,q,face,nor,ls*(.75+r()*.5),.6,clamp(.62+q.y*.45+(r()-.5)*.28,.45,1.25),r)}
+  const nf=s==='tree'?150:s==='shrub'?60:sp.bigf?30:26,fs=sp.bigf?.12:s==='tree'?.032:s==='shrub'?.05:.075;
+  for(let i=0;i<nf;i++){let[q,u]=spot();if(u.y<-.2)u.y*=-1;q.addScaledVector(u,.05);if(s!=='tree')q.y=Math.max(q.y,.6)+r()*.15;const n=u.clone().add(V(0,.5,0)).normalize();leaf(F,q,n,n,fs,.95,1,r)}
+  const nr=sp.leafy?0:s==='tree'?34:s==='mat'?4:22,fr=sp.bigr?.075:s==='tree'?(sp.n==='뜰보리수'?.018:.026):s==='col'?.06:.028;
+  for(let i=0;i<nr;i++){const[q,u]=spot();q.addScaledVector(u,.04);if(sp.bigr)q.y=.3;ball(B,q,fr,fr*(sp.bigr?2.6:s==='col'?.45:1))}
+  if(sp.leafy)for(let i=0;i<60;i++){const[q,u]=spot();u.y=Math.abs(u.y);q.y=Math.max(q.y,.6)+.06;leaf(B,q,u,u,ls*.55,.6,1,r)}
+  if(s==='tree'){const f=V(0,lo*.75,0);stick(W,V(0,0,0),f,.03,.022);stick(W,f,V(.01,.8,0),.02,.006);for(const b of bl){const st=V(0,lerp(lo*.7,b.y,.45),0);stick(W,st,b,.012,.005);for(let j=0;j<4;j++)stick(W,st.clone().lerp(b,.5+j*.16),b.clone().addScaledVector(dir(),R0*.9),.005,.0015)}}
+  else if(s==='shrub')for(const b of bl)for(let j=0;j<3;j++)stick(W,V(b.x*.1,0,b.z*.1),b.clone().addScaledVector(dir(),R0*.8),.011,.003);
+  else if(s==='col')stick(W,V(0,0,0),V(0,1,0),.02,.02)}
+ return[A,W,F,B]}
+const SH={};
+function meshes(id,n){
+ let o=SH[id];
+ if(!o){const sp=SP[id],[A,W,F,B]=shapes(id);const mat=(c,d)=>new T.MeshLambertMaterial({color:lin(c),vertexColors:true,side:d?T.DoubleSide:T.FrontSide});
+  o=SH[id]={cap:0,parts:[[A,mat(sp.g,1),'leaf'],[W,mat(sp.s==='col'?'#c9b48a':'#7a6452'),'wood'],[F,mat(sp.f?sp.f[1]:'#fff',1),'flower'],[B,mat(sp.r?sp.r[1]:'#fff',sp.leafy),'fruit']].filter(p=>p[0].i.length&&!(p[2]==='flower'&&!sp.f)&&!(p[2]==='fruit'&&!sp.r)).map(([g,m,k])=>({g:toGeo(g),m,k,total:g.i.length}))}}
+ if(n>o.cap){o.cap=Math.ceil(n*1.5)+8;for(const p of o.parts){if(p.mesh){scene.remove(p.mesh);p.mesh.dispose()}p.mesh=new T.InstancedMesh(p.g,p.m,o.cap);p.mesh.frustumCulled=false;p.mesh.castShadow=p.k!=='flower';p.mesh.receiveShadow=true;p.mesh.setColorAt(0,new T.Color(1,1,1));scene.add(p.mesh)}}
+ return o}
+
+/* ---------- 계절과 성장 ---------- */
+const DEC=[0,0,.2,.7,1,1,1,1,1,.95,.6,.04],HER=[.2,.2,.45,.85,1,1,1,1,1,.85,.5,.25];
+function season(id,m=S.m){const sp=SP[id];let d,col=lin(sp.g);
+ if(sp.on)d=m>=sp.on[0]&&m<=sp.on[1]?1:0;else if(sp.ev)d=1;else d=(sp.s==='tree'||sp.s==='shrub'?DEC:HER)[m-1];
+ if(!sp.on&&!sp.ev){if(m===3||m===4)col.lerp(lin('#b4d860'),.45);if(sp.a)col.lerp(lin(sp.a),{10:.55,11:1,12:1}[m]||0);else if(m>10||m<3)col.lerp(lin('#b89c62'),.75)}
+ return{d,col,flower:!!sp.f&&sp.f[0].includes(m),fruit:!!sp.r&&sp.r[0].includes(m)}}
+function grow(id){const sp=SP[id];if(sp.on)return clamp((S.m-sp.on[0]+1)/3,.35,1);const y=S.y+S.m/12;return .13+.87*Math.min(1,(1-Math.exp(-sp.k*y))/(1-Math.exp(-sp.k*18)))}
+const inPoly=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
+const M=new T.Matrix4(),Q=new T.Quaternion(),UP=V(0,1,0),PV=V(0,0,0),SV=V(0,0,0),CC=new T.Color();
+let anim=false;const born=new Map();
+function drawPlants(){
+ const by={},beds=S.items.filter(i=>i.t==='bed'),now=performance.now();anim=false;for(const p of plants())(by[p.sp]=by[p.sp]||[]).push(p);
+ for(const id in SH)if(!by[id])for(const q of SH[id].parts)q.mesh.count=0,q.mesh.visible=false;
+ for(const id in by){const L=by[id],o=meshes(id,L.length),se=season(id),g=grow(id),sp=SP[id],age=S.y+S.m/12;
+  L.forEach((p,i)=>{let k=g;const b=born.get(p.id);if(b!=null){const t=(now-b)/480;if(t<1){anim=true;const u=Math.max(0,t);k*=u<=0?.001:1+1.9*Math.pow(u-1,3)+.9*Math.pow(u-1,2)}else born.delete(p.id)}
+   Q.setFromAxisAngle(UP,p.r);PV.set(p.x,beds.some(b=>inPoly(p.x,p.z,b.pts))?.24:0,p.z);SV.set(p.c*k,p.h*k,p.c*k);M.compose(PV,Q,SV);const v=.86+(p.r*7%1)*.28;CC.setRGB(v,v,v*.96);
+   for(const q of o.parts){q.mesh.setMatrixAt(i,M);q.mesh.setColorAt(i,q.k==='leaf'?CC:WHITE)}});
+  for(const q of o.parts){const me=q.mesh;me.count=L.length;me.instanceMatrix.needsUpdate=true;me.instanceColor.needsUpdate=true;
+   if(q.k==='leaf'){q.m.color.copy(se.col);me.visible=se.d>0;q.g.setDrawRange(0,Math.floor(q.total*se.d/6)*6)}
+   else if(q.k==='wood')me.visible=!sp.on||se.d>0;else me.visible=se[q.k]&&(sp.on||age>=(sp.fy||0))}}}
+const WHITE=new T.Color(1,1,1);
+
+/* ---------- 구역 ---------- */
+const smooth=(pts,closed,n)=>{if(pts.length<3)return pts;const c=new T.CatmullRomCurve3(pts.map(p=>V(p[0],0,p[1])),closed,'centripetal');return c.getSpacedPoints(n||clamp(pts.length*4,24,160)).map(v=>[v.x,v.z])};
+function ribbon(pts,w,mat,y){const p=[],ix=[],n=pts.length;pts.forEach((a,i)=>{const b=pts[Math.min(i+1,n-1)],c=pts[Math.max(i-1,0)];let dx=b[0]-c[0],dz=b[1]-c[1],l=Math.hypot(dx,dz)||1;p.push(a[0]-dz/l*w/2,y,a[1]+dx/l*w/2,a[0]+dz/l*w/2,y,a[1]-dx/l*w/2);if(i<n-1){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return new T.Mesh(g,mat)}
+const zm={path:new T.MeshLambertMaterial({color:lin('#ead9b5'),side:T.DoubleSide}),edge:new T.MeshLambertMaterial({color:lin('#b99a70'),side:T.DoubleSide}),pond:new T.MeshLambertMaterial({color:lin('#4fa3b8'),emissive:lin('#123e4a')}),shore:new T.MeshLambertMaterial({color:lin('#a9a493'),side:T.DoubleSide}),bed:new T.MeshLambertMaterial({color:lin('#6b4630')}),plank:new T.MeshLambertMaterial({color:lin('#c08d58')}),brick:new T.MeshLambertMaterial({color:lin('#c5613f')})};
+function shapeOf(p){const s=new T.Shape();p.forEach((q,i)=>i?s.lineTo(q[0],-q[1]):s.moveTo(q[0],-q[1]));return s}
+const wipe=g=>{for(const c of[...g.children]){g.remove(c);c.geometry&&!c.keep&&c.geometry.dispose()}};
+function drawZones(){wipe(zoneG);let e=0;const add=m=>{m.receiveShadow=true;zoneG.add(m);return m};
+ for(const z of S.items){e+=.0015;
+  if(z.t==='path'){add(ribbon(z.pts,z.w+.22,zm.edge,.018+e));add(ribbon(z.pts,z.w,zm.path,.03+e))}
+  if(z.t==='pond'){const g=new T.ShapeGeometry(shapeOf(z.pts));g.rotateX(-PI/2);add(new T.Mesh(g,zm.pond)).position.y=.04+e;add(ribbon([...z.pts,z.pts[0]],.35,zm.shore,.05+e))}
+  if(z.t==='bed'){const g=new T.ExtrudeGeometry(shapeOf(z.pts),{depth:.24,bevelEnabled:false});g.rotateX(-PI/2);add(new T.Mesh(g,[zm.bed,zm.plank])).castShadow=true}
+  if(z.t==='spiral'){const n=130,me=new T.InstancedMesh(new T.BoxGeometry(.24,1,.13),zm.brick,n);for(let i=0;i<n;i++){const t=i/n,a=t*2.3*2*PI,q=1.45*(1-t*.83),h=.14+t*.85;Q.setFromAxisAngle(UP,-a-PI/2);M.compose(PV.set(z.x+Math.cos(a)*q,h/2,z.z+Math.sin(a)*q),Q,SV.set(1,h,1));me.setMatrixAt(i,M)}me.castShadow=true;add(me);const c=new T.Mesh(new T.ConeGeometry(1.4,.95,28),zm.bed);c.position.set(z.x,.44,z.z);add(c)}}}
+
+/* ---------- 해 ---------- */
+function sunAt(m,h){const n=(m-1)*30.4+15,dc=-23.44*PI/180*Math.cos(2*PI*(n+10)/365),H=(h-.5-12)*PI/12;return V(-Math.cos(dc)*Math.sin(H),Math.sin(LAT)*Math.sin(dc)+Math.cos(LAT)*Math.cos(dc)*Math.cos(H),-(Math.sin(dc)*Math.cos(LAT)-Math.cos(dc)*Math.sin(LAT)*Math.cos(H)))}
+function light(){const d=sunAt(S.m,S.h),a=Math.max(d.y,.05),lo=clamp(1-a/.5,0,1);
+ sunL.position.copy(d).setY(a).normalize().multiplyScalar(60);sunL.color.set('#fff6e2').lerp(CC.set('#ffab66'),lo*.8);sunL.intensity=d.y>0?lerp(.88,.6,lo):.08;hemi.intensity=d.y>0?.5:.3;
+ scene.background.copy(lin('#cfe4e4')).lerp(lin('#f1c7a0'),lo*.8);if(d.y<=0)scene.background.copy(lin('#5d6f8a'));
+ groundM.color.copy(lin(['#c9b182','#c9b182','#bdb878','#abb86c','#9db263','#93ab5e','#8fa75a','#93a65a','#a3a95f','#b7ab69','#c3ac74','#c9b182'][S.m-1]))}
+/* 햇빛 지도: 하루 동안 각 지점에 닿는 볕을 광선으로 셈 */
+function shadeSet(){return plants().map(p=>{const g=grow(p.sp),h=p.h*g,sp=SP[p.sp],tr=sp.s==='tree';return{p,h,cy:h*(tr?.62:.5),ry:h*(tr?.38:.5),rx:p.c*g/2,op:.85*Math.max(season(p.sp).d,tr?.15:0)}}).filter(o=>o.h>.7&&o.op>0)}
+function sunHours(x,y,z,set,suns,skip){let t=0;for(const d of suns){let l=1;for(const o of set){if(o.p===skip)continue;const ax=(x-o.p.x)/o.rx,ay=(y-o.cy)/o.ry,az=(z-o.p.z)/o.rx,bx=d.x/o.rx,by=d.y/o.ry,bz=d.z/o.rx,b=ax*bx+ay*by+az*bz,c=ax*ax+ay*ay+az*az-1;if((b<0||c<0)&&b*b-(bx*bx+by*by+bz*bz)*c>0){l*=1-o.op;if(l<.05)break}}t+=l}return t}
+const sunsOf=()=>{const a=[];for(let h=5.5;h<21;h++){const d=sunAt(S.m,h);if(d.y>.05)a.push(d)}return a};
+const heatC=document.createElement('canvas');heatC.width=heatC.height=40;const heatT=new T.CanvasTexture(heatC);heatT.colorSpace=T.SRGBColorSpace;
+const heatMe=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshBasicMaterial({map:heatT,transparent:true,opacity:.82,depthWrite:false}));heatMe.rotation.x=-PI/2;heatMe.position.y=.09;heatMe.visible=false;scene.add(heatMe);
+function calcHeat(){const set=shadeSet(),su=sunsOf(),x=heatC.getContext('2d'),im=x.createImageData(40,40),st=[[61,58,134],[176,83,140],[242,145,74],[255,228,92]];
+ for(let j=0;j<40;j++)for(let i=0;i<40;i++){const f=clamp(sunHours(i-19.5,.1,j-19.5,set,su)/su.length,0,1)*2.999,k=f|0,u=f-k,q=(j*40+i)*4;for(let c=0;c<3;c++)im.data[q+c]=lerp(st[k][c],st[k+1][c],u);im.data[q+3]=255}
+ x.putImageData(im,0,0);heatT.needsUpdate=true}
+function weak(){const set=shadeSet(),su=sunsOf();return plants().filter(p=>season(p.sp).d>0&&sunHours(p.x,p.h*grow(p.sp)*.7,p.z,set,su,p)<Math.min(SP[p.sp].sun,su.length*.75))}
+
+/* ---------- 도면 ---------- */
+let underMe=null;
+function setUnder(src,w=30,o=.7){const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;if(underMe)scene.remove(underMe);under={src:c.toDataURL('image/jpeg',.75),w,o};underMe=new T.Mesh(new T.PlaneGeometry(1,c.height/c.width),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));underMe.rotation.x=-PI/2;underMe.position.y=.011;scene.add(underMe);fitUnder();save();ui()};im.onerror=()=>toast('이 그림은 열 수 없어요');im.src=src}
+function fitUnder(){if(!underMe)return;underMe.scale.set(under.w,under.w,1);underMe.material.opacity=under.o;need()}
+
+/* ---------- 카메라 ---------- */
+const C={x:0,z:1,th:.55,ph:1.0,d:40,p:0},G={...C};
+function camSet(){const f=lerp(40,7,C.p),d=C.d*Math.tan(20*PI/180)/Math.tan(f/2*PI/180),ph=lerp(C.ph,.0001,C.p),asp=innerWidth/innerHeight,oy=innerWidth<700?.12:.05;
+ cam.fov=f;cam.aspect=asp;cam.near=Math.max(.3,d-90);cam.far=d+110;cam.position.set(C.x+d*Math.sin(ph)*Math.sin(C.th),d*Math.cos(ph),C.z+d*Math.sin(ph)*Math.cos(C.th));cam.rotation.set(ph-PI/2,C.th,0,'YXZ');cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*oy,innerWidth,innerHeight);cam.updateMatrixWorld();
+ $('compass').firstChild.style.transform=`rotate(${C.th}rad)`}
+let raf=0,plantsDirty=true;const need=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(){raf=0;let mv=false;for(const k in G){const e=G[k]-C[k];if(Math.abs(e)>.0008&&!still){C[k]+=e*.22;mv=true}else C[k]=G[k]}
+ camSet();if(plantsDirty||anim){plantsDirty=false;drawPlants()}R.render(scene,cam);if(mv||anim)need()}
+function refresh(z){light();if(z)drawZones();plantsDirty=true;if(heat)calcHeat();heatMe.visible=heat;drawMarks();$('timeT').textContent=`${S.m}월 · ${S.y}년차`;need()}
+function resize(){R.setSize(innerWidth,innerHeight,false);need()}addEventListener('resize',resize);
+const ray=new T.Raycaster(),PL=new T.Plane(UP,0);
+function hit(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam);const v=V(0,0,0);return ray.ray.intersectPlane(PL,v)?[v.x,v.z]:null}
+const inside=p=>p&&Math.abs(p[0])<=HALF&&Math.abs(p[1])<=HALF;
+
+/* ---------- 심기 ---------- */
+const ringG=new T.RingGeometry(.47,.5,44);ringG.rotateX(-PI/2);const dotG=new T.CircleGeometry(.5,16);dotG.rotateX(-PI/2);
+const ov=c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide,depthTest:false,transparent:true}),white=ov(0xffffff),accent=ov(lin('#e2542a'));
+function rings(g,list,mat){if(!list.length)return;for(const[geo,f]of[[ringG,p=>p.c],[dotG,()=>.16]]){const me=new T.InstancedMesh(geo,mat,list.length);me.keep=1;me.frustumCulled=false;me.renderOrder=9;Q.identity();list.forEach((p,i)=>{const s=f(p);M.compose(PV.set(p.x,.12,p.z),Q,SV.set(s,1,s));me.setMatrixAt(i,M)});g.add(me)}}
+const pool=()=>mixOn&&mix.length?mix:[act];
+const lenOf=p=>p.reduce((a,q,i)=>i?a+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0);
+const areaOf=p=>Math.abs(p.reduce((a,q,i)=>{const n=p[(i+1)%p.length];return a+q[0]*n[1]-n[0]*q[1]},0)/2);
+let seed=1;
+function make(x,z,r){const o=pool(),sp=o[r()*o.length|0],j=wild/100,v=1+(r()-.5)*j*.6;return{t:'p',sp,x:clamp(x,-HALF,HALF),z:clamp(z,-HALF,HALF),h:size[sp].h*v,c:size[sp].c*v,r:r()*6.283}}
+function alongLine(pts){const r=rng(seed),L=lenOf(pts);if(L<gap*.5)return[make(pts[0][0],pts[0][1],r)];const n=Math.min(300,Math.floor(L/gap)),s=smooth(pts,false,400),out=[];let acc=0,nx=0,off=(L-n*gap)/2;nx=off;for(let i=1;i<s.length&&out.length<=n;i++){const a=s[i-1],b=s[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);while(d&&nx<=acc+d&&out.length<=n){const t=(nx-acc)/d,j=wild/100*gap*.35;out.push(make(lerp(a[0],b[0],t)+(r()-.5)*j,lerp(a[1],b[1],t)+(r()-.5)*j,r));nx+=gap}acc+=d}return out}
+function fill(pts){const r=rng(seed),xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),g=Math.max(gap,Math.sqrt((x1-x0)*(z1-z0)/700)),out=[];let o=0;for(let z=z0+g*.4;z<z1;z+=g*.87,o++)for(let x=x0+(o%2?g*.9:g*.4);x<x1;x+=g){const j=wild/100*g*.8,a=x+(r()-.5)*j,b=z+(r()-.5)*j;if(inPoly(a,b,pts))out.push(make(a,b,r))}return out}
+function commit(list){const room=1500-plants().length;if(list.length>room){list=list.slice(0,Math.max(0,room));toast('한 정원에 1,500포기까지 심을 수 있어요')}if(!list.length)return;push();const g=S.next++,now=performance.now(),st=Math.min(60,900/list.length);list.forEach((p,i)=>{p.id=S.next++;p.g=g;if(!still)born.set(p.id,now+i*st);S.items.push(p)});done(false)}
+function done(z=true){refresh(z);save();ui()}
+
+let stroke=null,drag=null;const ptr=new Map();let two=null;
+function preview(){wipe(draft);if(!stroke){$('tag').hidden=true;return}
+ const p=stroke.pts,isArea=tool==='area'||tool==='zone'&&zone!=='path',s=smooth(p,isArea);let txt='';
+ if(p.length>1){const w=C.d*.004;draft.add(Object.assign(ribbon(isArea?[...s,s[0]]:s,tool==='zone'&&!isArea?pathW:w,accent,.11),{renderOrder:8}))}
+ if(tool==='line'){const l=alongLine(p);rings(draft,l,white);txt=`${lenOf(p).toFixed(1)} m · ${l.length}그루`}
+ else if(tool==='area'&&p.length>3){const l=fill(s);rings(draft,l,white);const a=areaOf(s);txt=`${a.toFixed(0)} ㎡ · ${l.length}그루`}
+ else if(tool==='zone')txt=isArea?`${areaOf(s).toFixed(1)} ㎡ (${(areaOf(s)/3.306).toFixed(1)}평)`:`${lenOf(p).toFixed(1)} m`;
+ const t=$('tag');t.hidden=!txt;t.textContent=txt;t.style.transform=`translate(${clamp(stroke.x-60,8,innerWidth-170)}px,${Math.max(66,stroke.y-74)}px)`;need()}
+function endStroke(){const p=stroke.pts,s=stroke;stroke=null;wipe(draft);$('tag').hidden=true;
+ if(tool==='line')commit(alongLine(p));
+ else if(tool==='area'){const q=smooth(p,true);if(p.length<4||areaOf(q)<.2)toast('손가락으로 둘레를 그려 주세요');else commit(fill(q))}
+ else if(tool==='zone'){if(zone==='path'){if(lenOf(p)<.8)return toast('손가락으로 길을 그어 주세요'),need();push();S.items.push({t:'path',id:S.next++,pts:smooth(p,false),w:pathW})}else{const q=smooth(p,true);if(p.length<4||areaOf(q)<.4)return toast('손가락으로 둘레를 그려 주세요'),need();push();S.items.push({t:zone,id:S.next++,pts:q.slice(0,-1)})}done()}
+ need()}
+function pick(x,y){let best=null,bd=1e9;const v=V(0,0,0),pxm=innerHeight/(2*C.d*Math.tan(20*PI/180));
+ for(const p of plants()){const g=grow(p.sp);at=y=>{v.set(p.x,y,p.z).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},a=at(0),b=at(p.h*g*.75),ux=b[0]-a[0],uy=b[1]-a[1],t=clamp(((x-a[0])*ux+(y-a[1])*uy)/(ux*ux+uy*uy||1),0,1),d=Math.hypot(a[0]+ux*t-x,a[1]+uy*t-y),r=Math.max(20,p.c*g*.5*pxm);if(d<r&&d/r<bd){bd=d/r;best=p}}
+ if(best)return best;const h=hit(x,y);if(!h)return null;return[...S.items].reverse().find(z=>z.t==='path'?z.pts.some(q=>Math.hypot(q[0]-h[0],q[1]-h[1])<Math.max(z.w/2,.5)):z.t==='spiral'?Math.hypot(z.x-h[0],z.z-h[1])<1.6:z.pts&&inPoly(h[0],h[1],z.pts))||null}
+function drawMarks(){wipe(marks);const L=S.items.filter(i=>sel.includes(i.id));rings(marks,L.filter(i=>i.t==='p').map(p=>({x:p.x,z:p.z,c:Math.max(.5,p.c*grow(p.sp))})).concat(L.filter(i=>i.t==='spiral').map(z=>({x:z.x,z:z.z,c:3.3}))),accent);for(const z of L)if(z.pts)marks.add(Object.assign(ribbon(z.t==='path'?z.pts:[...z.pts,z.pts[0]],Math.max(.12,C.d*.005),accent,.3),{renderOrder:8}))}
+const cv=$('gl');
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){stroke=null;drag=null;preview();need();const[a,b]=[...ptr.values()];two=[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1]),Math.atan2(a[1]-b[1],a[0]-b[0])];return}
+ if(ptr.size>2)return;if(sheet){sheet=null;ui()}
+ const nav=e.button>0||e.shiftKey||tool==='hand';if(nav){drag={nav:e.shiftKey||e.button===1||view==='plan'?'pan':'rot'};return}
+ const h=hit(e.clientX,e.clientY);
+ if(tool==='sel'){const p=pick(e.clientX,e.clientY);if(!p){sel=[]}else if(!sel.includes(p.id))sel=[p.id];drag=p?{h,moved:false,before:JSON.stringify(S.items)}:{nav:view==='plan'?'pan':'rot'};drawMarks();ui();need();return}
+ if(!inside(h))return toast('네모 땅 안에 그려 주세요');
+ if(tool==='zone'&&zone==='spiral'){push();S.items.push({t:'spiral',id:S.next++,x:h[0],z:h[1]});return done()}
+ seed=Math.random()*1e9|0;stroke={pts:[h],x:e.clientX,y:e.clientY};preview()});
+cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ const pan=(dx,dy)=>{const k=2*C.d*Math.tan(20*PI/180)/innerHeight,c=Math.cos(C.th),s=Math.sin(C.th),q=view==='plan'?1:1.5;G.x=clamp(G.x-(dx*c+dy*q*s)*k,-22,22);G.z=clamp(G.z-(-dx*s+dy*q*c)*k,-22,22);C.x=G.x;C.z=G.z};
+ if(ptr.size===2&&two){const[a,b]=[...ptr.values()],n=[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1]),Math.atan2(a[1]-b[1],a[0]-b[0])];pan(n[0]-two[0],n[1]-two[1]);C.d=G.d=clamp(G.d*two[2]/n[2],5,75);let t=n[3]-two[3];if(t>PI)t-=2*PI;if(t<-PI)t+=2*PI;C.th=G.th=G.th+t;two=n;return need()}
+ if(drag&&drag.nav){if(drag.nav==='pan')pan(dx,dy);else{G.th=C.th=G.th-dx*.007;G.ph=C.ph=clamp(G.ph-dy*.006,.15,1.45)}return need()}
+ const h=hit(e.clientX,e.clientY);if(!h)return;
+ if(drag&&drag.h){const mx=h[0]-drag.h[0],mz=h[1]-drag.h[1];if(!drag.moved&&Math.hypot(e.movementX||dx,e.movementY||dy)<1&&Math.hypot(mx,mz)<.15)return;drag.moved=true;drag.h=h;let z=false;for(const i of S.items)if(sel.includes(i.id)){if(i.pts){i.pts=i.pts.map(q=>[q[0]+mx,q[1]+mz]);z=true}else{i.x=clamp(i.x+mx,-HALF,HALF);i.z=clamp(i.z+mz,-HALF,HALF);z=z||i.t!=='p'}}if(z)drawZones();plantsDirty=true;drawMarks();return need()}
+ if(stroke){const l=stroke.pts[stroke.pts.length-1],c=[clamp(h[0],-HALF,HALF),clamp(h[1],-HALF,HALF)];stroke.x=e.clientX;stroke.y=e.clientY;if(Math.hypot(c[0]-l[0],c[1]-l[1])>C.d*.012){stroke.pts.push(c);preview()}}});
+const up=e=>{if(!ptr.delete(e.pointerId))return;two=null;if(e.type==='pointercancel'){stroke=null;drag=null;preview();return need()}if(stroke)endStroke();else if(drag&&drag.moved){hist.push(drag.before);done()}if(!ptr.size)drag=null;else drag={}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();G.d=clamp(G.d*Math.exp(e.deltaY*.0012),5,75);need()},{passive:false});
+
+/* ---------- 화면 ---------- */
+const I={hand:'<path d="M12 3v18M3 12h18M12 3 9.500 5.500M12 3l2.500 2.500M12 21l-2.500-2.500M12 21l2.500-2.500M3 12l2.500-2.500M3 12l2.500 2.500M21 12l-2.500-2.500M21 12l-2.500 2.500"/>',line:'<path d="M4 19c4-9 9-3 16-13"/><circle cx="5" cy="17" r="2.300"/><circle cx="12" cy="11.500" r="2.300"/><circle cx="19" cy="7" r="2.300"/>',area:'<path stroke-dasharray="3 3" d="M5 9c1-5 8-6 12-4s4 9 1 12-10 3-12-1-1-4-1-7z"/><path d="M12 15v-5M9.500 10.500 12 8l2.500 2.500"/>',zone:'<path d="M8 21c0-6 8-6 8-10S9 8 9 3M14 21c1-5 7-6 7-10s-6-4-6-8"/>',sel:'<path d="m6 4 12 7-5.500 1.500L10 18z"/>'};
+const TOOLS=[['hand','둘러보기'],['line','줄 심기'],['area','채워 심기'],['zone','땅 꾸미기'],['sel','고르기']];
+$('tools').innerHTML=TOOLS.map(([k,n])=>`<button data-t="${k}"><svg viewBox="0 0 24 24">${I[k]}</svg>${n}</button>`).join('');
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.t;sheet=null;if(tool!=='sel')sel=[];drawMarks();need();ui()};
+const sl=(id,n,min,max,st,v,u)=>`<label class="sl"><span>${n}<b id="${id}V">${v}${u}</b></span><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"></label>`;
+const bind=(id,u,fn,end)=>{const e=$(id);if(!e)return;e.oninput=()=>{$(id+'V').textContent=e.value+u;fn(+e.value)};if(end)e.onchange=end};
+const f1=v=>+(+v).toFixed(v<1?2:1),dot=id=>`<i style="background:${(SP[id].r||SP[id].f||[0,SP[id].g])[1]}"></i>`;
+const chip=(id,on)=>`<button class="sp ${on?'on':''}" data-sp="${id}">${dot(id)}${SP[id].n}</button>`;
+function ui(){
+ for(const b of $('tools').children)b.classList.toggle('on',b.dataset.t===tool&&!sheet);
+ $('undo').disabled=!hist.length;$('vPlan').className=view==='plan'?'on':'';$('v3d').className=view==='3d'?'on':'';$('timeB').className=sheet==='time'?'on':'';$('timeB').setAttribute('aria-expanded',sheet==='time');$('menuB').className=sheet==='menu'||sheet==='info'?'on':'';
+ const P=$('panel');P.scrollTop=0;let h='';const s=size[act];
+ if(sheet==='time')h=`${sl('sM','달',1,12,1,S.m,'월')}<div class="row" style="margin-top:8px">${sl('sY','심은 지',0,20,1,S.y,'년')}${sl('sH','시각',6,19,1,S.h,'시')}</div><button class="btn" id="play" style="width:100%">${playing?'멈추기':'1년차부터 자라는 모습 보기'}</button>`;
+ else if(sheet==='sp')h=(mixOn?'<p>함께 심을 식물을 고르세요. 고른 것끼리 고르게 섞여요.</p>':'')+LAYERS.map(l=>`<div class="grp">${l}</div><div class="list">${Object.keys(SP).filter(k=>SP[k].L===l).map(k=>chip(k,mixOn?mix.includes(k):k===act)).join('')}</div>`).join('');
+ else if(sheet==='menu')h=`<p><b>숲밭 설계실</b> 가로세로 40m 땅, 고흥 해 높이 기준</p><div class="row"><button class="btn" id="mInfo">정원 살펴보기</button><button class="btn ${heat?'on':''}" id="mHeat">햇빛 지도</button></div><div class="row"><button class="btn" id="mUnder">${under?'도면 바꾸기':'도면 사진 깔기'}</button>${under?'<button class="btn" id="mUnX">도면 치우기</button>':''}</div>${under?`<div class="row">${sl('uW','도면 가로 길이',5,40,1,under.w,'m')}${sl('uO','도면 진하기',10,100,5,Math.round(under.o*100),'%')}</div>`:''}<div class="row"><button class="btn" id="mDemo">예시 정원</button><button class="btn" id="mClear">빈 땅에서 시작</button></div>`;
+ else if(sheet==='info')h=info();
+ else if(tool==='hand')h=`<p>${view==='plan'?'한 손가락으로 옮기고':'한 손가락으로 돌리고'}, 두 손가락으로 옮기거나 확대해요.${heat?'':' <b>줄 심기</b>를 누르고 땅에 선을 그으면 나무가 심겨요.'}</p>`+(heat?legend():'');
+ else if(tool==='line'||tool==='area'){h=`<div class="row"><button class="btn" id="spB" style="flex:2;justify-content:flex-start">${mixOn?pool().map(dot).join('')+` ${pool().length}가지 섞음`:dot(act)+SP[act].n}</button><button class="btn ${mixOn?'on':''}" id="mixB">섞어 심기</button></div>`+(mixOn?`<div class="row">${sl('sG','간격',.3,7,.1,f1(gap),'m')}${sl('sW','자연스럽게',0,100,5,wild,'%')}</div>`:`<div class="row">${sl('sHt','다 큰 키',f1(SP[act].h*.4),f1(SP[act].h*1.8),SP[act].h<1?.01:.1,f1(s.h),'m')}${sl('sC','퍼짐 폭',f1(SP[act].c*.4),f1(SP[act].c*1.8),SP[act].c<1?.01:.1,f1(s.c),'m')}</div><div class="row">${sl('sG','간격',.2,8,.05,f1(gap),'m')}${sl('sW','자연스럽게',0,100,5,wild,'%')}</div>`)}
+ else if(tool==='zone')h=`<div class="row">${[['path','길'],['bed','텃밭'],['pond','연못'],['spiral','나선밭']].map(([k,n])=>`<button class="btn ${zone===k?'on':''}" data-z="${k}">${n}</button>`).join('')}</div>`+(zone==='path'?sl('sP','길 너비',.4,4,.1,pathW,'m'):`<p>${zone==='spiral'?'놓을 자리를 톡 누르세요. 지름 3m예요.':'둘레를 손가락으로 그리면 만들어져요.'}</p>`);
+ else{const L=S.items.filter(i=>sel.includes(i.id)),p=L[0];if(!p)h='<p>식물이나 길, 텃밭을 누르면 고를 수 있어요. 끌면 옮겨져요.</p>';
+  else{const nm=p.t==='p'?SP[p.sp].n:{path:'길',bed:'텃밭',pond:'연못',spiral:'나선밭'}[p.t],grp=p.g?S.items.filter(i=>i.g===p.g).length:1;h=`<p><b>${nm}${L.length>1?` 외 ${L.length-1}`:''}</b>${p.t==='p'?` 지금 키 ${(p.h*grow(p.sp)).toFixed(1)}m · 볕 ${SP[p.sp].sun}시간 이상`:p.t==='path'?` 길이 ${lenOf(p.pts).toFixed(1)}m`:p.pts?` 넓이 ${areaOf(p.pts).toFixed(1)}㎡`:''}</p>${p.t==='p'&&L.length===1?`<div class="row">${sl('eH','다 큰 키',f1(SP[p.sp].h*.3),f1(SP[p.sp].h*2),.05,f1(p.h),'m')}${sl('eC','퍼짐 폭',f1(SP[p.sp].c*.3),f1(SP[p.sp].c*2),.05,f1(p.c),'m')}</div>`:''}<div class="row">${grp>1&&L.length===1?`<button class="btn" id="eG">같이 심은 ${grp}그루</button>`:''}<button class="btn" id="eD">하나 더</button><button class="btn" id="eX">지우기</button></div>`}}
+ P.innerHTML=h;wire()}
+const legend=()=>`<div class="grad"></div><p style="display:flex;justify-content:space-between"><span>그늘</span><span>${S.m}월 하루 볕</span><span>온종일</span></p>`;
+function info(){const L=plants();if(!L.length)return'<p>아직 심은 것이 없어요. 줄 심기로 첫 나무를 심어 보세요.</p>';
+ const by={};for(const p of L)by[p.sp]=(by[p.sp]||0)+1;let cov=0;for(let x=-19.5;x<20;x++)for(let z=-19.5;z<20;z++)if(L.some(p=>Math.hypot(p.x-x,p.z-z)<p.c*grow(p.sp)/2))cov++;
+ const w=weak(),wn=[...new Set(w.map(p=>SP[p.sp].n))],ly=[...new Set(L.map(p=>SP[p.sp].L))],nf=Object.keys(by).some(k=>SP[k].nf),ms=[...Array(12)].map((_,i)=>i+1),ids=Object.keys(by).sort((a,b)=>LAYERS.indexOf(SP[a].L)-LAYERS.indexOf(SP[b].L)),bloom=ms.filter(m=>!ids.some(k=>SP[k].f&&SP[k].f[0].includes(m)));
+ return`<div class="nums"><div><b>${L.length}</b>심은 수</div><div><b>${ly.length}/6</b>숲의 층</div><div><b>${Math.round(cov/16)}%</b>덮인 땅</div></div>
+ ${w.length?`<p class="warn">${S.m}월 기준 볕이 모자란 식물 ${w.length}그루: ${wn.slice(0,4).join(', ')}</p>`:`<p>${S.m}월 기준 볕이 모자란 식물이 없어요.</p>`}
+ ${bloom.length?`<p>꽃이 비는 달: ${bloom.join(', ')}월</p>`:'<p>한 해 내내 꽃이 이어져요.</p>'}${nf?'':'<p>질소를 붙잡는 토끼풀이나 뜰보리수를 넣으면 거름에 도움이 돼요.</p>'}
+ <div class="cal"><span></span>${ms.map(m=>`<em>${m}</em>`).join('')}${ids.map(k=>`<span>${SP[k].n}</span>`+ms.map(m=>`<u style="background:${SP[k].r&&SP[k].r[0].includes(m)?SP[k].r[1]:SP[k].f&&SP[k].f[0].includes(m)?`linear-gradient(${SP[k].f[1]},${SP[k].f[1]}) center/7px 7px no-repeat,var(--ink2)`:'var(--ink2)'}"></u>`).join('')).join('')}</div><p style="margin-top:8px">꽉 찬 칸은 거두는 달, 작은 점은 꽃 피는 달. 남해안 기준 어림값이에요.</p>`}
+function wire(){const on=(i,f)=>{if($(i))$(i).onclick=f},t=()=>{refresh()};
+ bind('sM','월',v=>{S.m=v;t()},save);bind('sY','년',v=>{S.y=v;t()},save);bind('sH','시',v=>{S.h=v;light();need();},save);on('play',play);
+ bind('sHt','m',v=>size[act].h=v);bind('sC','m',v=>size[act].c=v);bind('sG','m',v=>gap=v);bind('sW','%',v=>wild=v);bind('sP','m',v=>pathW=v);
+ on('spB',()=>{sheet='sp';ui()});on('mixB',()=>{mixOn=!mixOn;if(mixOn){if(!mix.length)mix=[act];sheet='sp';}else gap=SP[act].d;ui()});
+ document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const k=b.dataset.sp;if(mixOn){mix=mix.includes(k)?mix.filter(x=>x!==k):[...mix,k];if(!mix.length)mix=[k];gap=f1(mix.reduce((a,x)=>a+SP[x].d,0)/mix.length);const y=$('panel').scrollTop;ui();$('panel').scrollTop=y}else{act=k;gap=SP[k].d;sheet=null;ui()}});
+ document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zone=b.dataset.z;ui()});
+ on('mInfo',()=>{sheet='info';ui()});on('mHeat',()=>{heat=!heat;sheet=null;tool='hand';refresh();ui()});on('mUnder',()=>$('file').click());on('mUnX',()=>{scene.remove(underMe);underMe=under=null;save();need();ui()});
+ bind('uW','m',v=>{under.w=v;fitUnder()},save);bind('uO','%',v=>{under.o=v/100;fitUnder()},save);
+ on('mClear',()=>{push();S.items=[];sel=[];sheet=null;tool='line';done();toast('되돌리기로 다시 살릴 수 있어요')});on('mDemo',()=>{push();demo();sel=[];sheet=null;done()});
+ let snap=null;const edit=k=>v=>{const p=S.items.find(i=>i.id===sel[0]);if(!p)return;if(!snap)snap=JSON.stringify(S.items);p[k]=v;plantsDirty=true;drawMarks();need()},fin=()=>{if(snap){hist.push(snap);snap=null}done(false)};bind('eH','m',edit('h'),fin);bind('eC','m',edit('c'),fin);
+ on('eG',()=>{const g=S.items.find(i=>i.id===sel[0]).g;sel=S.items.filter(i=>i.g===g).map(i=>i.id);drawMarks();need();ui()});
+ on('eX',()=>{push();S.items=S.items.filter(i=>!sel.includes(i.id));sel=[];done()});
+ on('eD',()=>{push();const g=S.next++,n=S.items.filter(i=>sel.includes(i.id)).map(i=>{const c=JSON.parse(JSON.stringify(i));c.id=S.next++;if(c.g)c.g=g;if(c.pts)c.pts=c.pts.map(q=>[q[0]+1.5,q[1]+1.5]);else{c.x=clamp(c.x+1.5,-HALF,HALF);c.z=clamp(c.z+1.5,-HALF,HALF)}return c});S.items.push(...n);sel=n.map(i=>i.id);done()})}
+function play(){if(playing){clearInterval(playing);playing=0;save();return ui()}S.y=0;S.m=3;playing=setInterval(()=>{S.m++;if(S.m>12){S.m=1;S.y++}if(S.y>=15&&S.m>=10){clearInterval(playing);playing=0;save();ui()}refresh();if($('sM'))for(const[i,v,u]of[['sM',S.m,'월'],['sY',S.y,'년']]){$(i).value=v;$(i+'V').textContent=v+u}},200);ui()}
+$('timeB').onclick=()=>{sheet=sheet==='time'?null:'time';ui()};$('menuB').onclick=()=>{sheet=sheet==='menu'||sheet==='info'?null:'menu';ui()};
+let keepTh=.55;
+$('vPlan').onclick=()=>{if(view==='plan')return;view='plan';keepTh=C.th;G.p=1;G.th=0;C.th=Math.atan2(Math.sin(C.th),Math.cos(C.th));need();ui()};$('v3d').onclick=()=>{if(view==='3d')return;view='3d';G.p=0;G.th=keepTh=Math.atan2(Math.sin(keepTh),Math.cos(keepTh));need();ui()};
+$('compass').onclick=()=>{C.th=Math.atan2(Math.sin(C.th),Math.cos(C.th));G.th=0;need()};
+const undo=()=>{if(!hist.length)return;S.items=JSON.parse(hist.pop());sel=[];born.clear();done()};$('undo').onclick=undo;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}if((e.key==='Delete'||e.key==='Backspace')&&sel.length&&$('eX'))$('eX').click()});
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{setUnder(r.result);toast('도면 가로 길이를 실제 크기에 맞춰 주세요')};r.readAsDataURL(f)};
+
+/* ---------- 예시 정원 ---------- */
+function demo(){const r=rng(42);S.items=[];const id=()=>S.next++,put=(sp,pts,j=.25)=>{const g=id();for(const[x,z]of pts){const v=1+(r()-.5)*.3;S.items.push({t:'p',id:id(),g,sp,x:x+(r()-.5)*j,z:z+(r()-.5)*j,h:SP[sp].h*v,c:SP[sp].c*v,r:r()*6.28})}},
+ ln=(a,b,n)=>[...Array(n)].map((_,i)=>[lerp(a[0],b[0],n>1?i/(n-1):0),lerp(a[1],b[1],n>1?i/(n-1):0)]),circ=(x,z,a,b,n=9)=>smooth([...Array(n)].map((_,i)=>{const t=i/n*2*PI,k=1+(r()-.5)*.22;return[x+Math.cos(t)*a*k,z+Math.sin(t)*b*k]}),true).slice(0,-1),
+ spray=(sp,poly,g)=>{const p=[];for(let x=-20;x<20;x+=g)for(let z=-20;z<20;z+=g){const a=x+(r()-.5)*g*.7,b=z+(r()-.5)*g*.7;if(inPoly(a,b,poly))p.push([a,b])}put(sp,p,0)};
+ const path=smooth([[2,20],[3,13],[-1,7],[-3,1],[2,-4],[7,-9],[6,-15]],false,90);S.items.push({t:'path',id:id(),pts:path,w:1.4});
+ S.items.push({t:'pond',id:id(),pts:circ(-10,5,4.2,3)});
+ for(const z of[5,8,11])S.items.push({t:'bed',id:id(),pts:[[7,z],[15,z],[15,z+1.7],[7,z+1.7]]});
+ S.items.push({t:'spiral',id:id(),x:7.5,z:0});
+ put('camel',ln([-18,-18],[1,-18],7));put('gam',[[-14,-12],[-7,-13]]);put('maple',[[-2,-11],[-16,-4]]);put('maesil',[[12,-16],[16.500,-12]]);put('yuja',ln([13,-6],[16.500,1.500],3));put('fig',[[-16.500,13]]);
+ put('bori',[[-10,-7.500],[-4.500,-7]]);put('blue',ln([-13,-1.500],[-6,-3.500],6));put('hyd',ln([-5.500,8.500],[-3.500,14],5));put('tea',ln([-14,17.500],[-2,17.500],12),.1);
+ put('eoksae',[[-14.800,3],[-14.500,5.500],[-13.500,8.300],[-7,9.200]]);put('com',ln([-9.500,-10.500],[-4,-10],6));put('gujeol',ln([4.800,17.500],[4,11.500],12));
+ spray('maek',circ(-13,-14,4,2.600),.75);spray('clover',circ(-9,13,4,2.400),.75);
+ put('rose',[0,1.2,2.4,3.7,5].map(a=>[7.5+Math.cos(a)*2.1,Math.sin(a)*2.1]),0);
+ put('tomato',ln([7.600,5.850],[14.400,5.850],10),.05);put('lettuce',[...ln([7.500,8.500],[14.500,8.500],16),...ln([7.500,9.200],[14.500,9.200],16)],.05);put('pump',ln([8.500,11.850],[13.500,11.850],3))}
+
+/* ---------- 시작 ---------- */
+function start(){let o=null;try{o=JSON.parse(localStorage.getItem('pcon_forest_v1'))}catch(e){}
+ if(o&&o.S&&Array.isArray(o.S.items)){S=Object.assign(S,o.S);S.items=S.items.filter(i=>i&&(i.t!=='p'||SP[i.sp]));if(o.under&&/^data:image\//.test(o.under.src))setUnder(o.under.src,+o.under.w||30,+o.under.o||.7)}else demo();
+ G.d=C.d=innerWidth>innerHeight?46:clamp(27/(innerWidth/innerHeight),44,72);resize();refresh(true);ui()}
+$('back').onclick=()=>{save();if(window.parent!==window)window.parent.postMessage('pcon-forest-close',location.origin);else location.href='../index.html'};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('back').click()});
+start();
+
+}
+</script></body></html>
